@@ -1,0 +1,5 @@
+<p><b>Session › Close Session</b> (<kbd>⌘W</kbd>), or the window's close button, ends that window's shell and whatever it is running. <b>Quit</b> (<kbd>⌘Q</kbd>) ends every session.</p>
+<p>When a command is still running, Terminal asks first: <b>Close terminal session?</b> or <b>Quit Terminal?</b> A shell waiting for a command doesn't count. You can turn this question off in a profile.</p>
+<h2>When the shell ends</h2>
+<p>When you type <code>exit</code>, what was on the screen stays, with <b>[Shell exited. Press Return to start a new shell.]</b> Press <kbd>Return</kbd> for a new shell in the same window. To close the window instead, turn on <b>Close terminal session when process exits</b> in Preferences.</p>
+<p><b>Session › Restart Shell</b> ends the shell, clears the window and its history, and starts a new shell in the folder the window began in.</p>

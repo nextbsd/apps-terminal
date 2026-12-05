@@ -1,0 +1,10 @@
+<p>A profile can let the desktop and the windows behind Terminal show through its background. Text, the cursor, selections and colours that programs set stay solid.</p>
+<ul>
+  <li><b>Enable transparency</b> turns it on or off. Turning it off keeps the amount you chose.</li>
+  <li><b>Background transparency</b>: left is a solid background, right shows more of what's behind. The <b>Background</b> colour tints it.</li>
+</ul>
+<p>On NextBSD's own desktop, transparency is on at first, a little. Where Terminal has to take a picture of what's behind it (on X11), it is off at first, and two more settings decide how often:</p>
+<ul>
+  <li><b>Sample interval</b>: every 1 to 10 seconds, 5 at first.</li>
+  <li><b>Sample only when window moves</b>: once at the start, then only after you move the window.</li>
+</ul>

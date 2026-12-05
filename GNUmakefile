@@ -17,7 +17,7 @@ Terminal_OBJCFLAGS += -DTERMINAL_X11_COMPOSITE $(shell pkg-config --cflags xcomp
 Terminal_GUI_LIBS += $(shell pkg-config --libs xcomposite xrender)
 endif
 Terminal_APPLICATION_ICON = Terminal.png
-Terminal_RESOURCE_FILES = Resources/Terminal.png Resources/Help.txt COPYING COPYING.engine
+Terminal_RESOURCE_FILES = Resources/Terminal.png Resources/Help.txt Resources/Terminal.help COPYING COPYING.engine
 include $(GNUSTEP_MAKEFILES)/application.make
 check:: all
 	$(MAKE) -C Tests check

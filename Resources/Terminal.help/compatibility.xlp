@@ -1,0 +1,3 @@
+<p>Terminal understands what VT100 and VT220 terminals did and much of xterm's: moving the cursor, full-screen programs such as <code>vim</code>, <code>less</code> and <code>top</code>, function keys, the mouse, 256 colours and full colour, bold, italic, underlined and struck-through text, and UTF-8, wide and combining characters. Programs are told the terminal is <code>xterm-256color</code>.</p>
+<p>It doesn't show pictures in the terminal (sixel and the like), make links clickable, let programs change the window's title or size, or read the clipboard for them. Right-to-left text and scripts that need shaping may not come out right; how much of Unicode shows depends on your fonts.</p>
+<p>If Terminal can't start a shell, it says why and closes the window.</p>
