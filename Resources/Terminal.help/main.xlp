@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Terminal Help: the book Help shows for Terminal. The format is XLP;
+     see nextbsd/apps-help's README. -->
+<document>
+<header>
+  <title>Terminal Help</title>
+</header>
+
+<chapter id="terminal-windows" name="Terminal windows" src="windows.xlp" keywords="shell window session new directory command line"/>
+<chapter id="scrolling-and-copying" name="Scrolling, selecting and copying" src="scrolling.xlp" keywords="history scrollback select copy paste clipboard mouse"/>
+<chapter id="closing" name="Closing sessions and quitting" src="closing.xlp" keywords="close quit exit jobs running restart shell"/>
+<chapter id="preferences" name="Preferences and profiles" src="preferences.xlp" keywords="preferences profile font colour color cursor history bell size columns rows">
+  <section id="transparency" name="See-through windows" src="transparency.xlp" keywords="transparency transparent background wallpaper"/>
+</chapter>
+<chapter id="compatibility" name="What Terminal can show" src="compatibility.xlp" keywords="vt100 vt220 xterm colours unicode vim less top limits"/>
+</document>

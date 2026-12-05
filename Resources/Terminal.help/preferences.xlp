@@ -1,0 +1,26 @@
+<p><b>Terminal › Preferences…</b> (<kbd>⌘,</kbd>) keeps its settings in <b>profiles</b>. Your settings start in the profile named <b>Default</b>. Choose a profile from the list to change it: changes are saved at once, and windows using that profile follow straight away.</p>
+<aside>
+  <h2>Profile buttons</h2>
+  <table>
+    <tr><td><b>Save Copy…</b></td><td>A new profile, named in the field below the list, with this one's settings</td></tr>
+    <tr><td><b>Rename</b></td><td>Gives it the name in the field</td></tr>
+    <tr><td><b>Delete…</b></td><td>Removes it; its windows go back to Default</td></tr>
+    <tr><td><b>Use as Default</b></td><td>New windows use this profile</td></tr>
+    <tr><td><b>Open New Terminal</b></td><td>A window with this profile, once</td></tr>
+    <tr><td><b>Apply to Current Terminal</b></td><td>The last window you used switches to it</td></tr>
+  </table>
+  <tip>Default can't be renamed or deleted.</tip>
+</aside>
+<p>Each profile has:</p>
+<ul>
+  <li><b>Font</b>: a fixed-pitch font from 6 to 72 points, chosen in the Fonts panel. Other fonts are refused with a beep.</li>
+  <li><b>Foreground</b>, <b>Background</b> and <b>Cursor color</b>. Colours that programs ask for themselves are kept.</li>
+  <li><b>Cursor shape</b>: filled block, outline block, vertical line, underline, or <b>Program controlled</b>. <b>Blink active cursor</b> lets programs make it blink.</li>
+  <li><b>History lines</b>: how many lines are kept to scroll back to, 0 to 50,000.</li>
+  <li><b>Audible bell</b>.</li>
+  <li><b>New window size</b> in columns and rows, 2 to 1,000 each, for windows opened from now on.</li>
+  <li><b>Close terminal session when process exits</b>, off at first.</li>
+  <li><b>Confirm closing sessions with running jobs</b> and <b>Show running process in window title</b>, both on at first.</li>
+  <li>The see-through background settings: see <ref id="transparency">See-through windows</ref>.</li>
+</ul>
+<p><b>Restore Defaults</b> puts the chosen profile's settings back as they were at first.</p>

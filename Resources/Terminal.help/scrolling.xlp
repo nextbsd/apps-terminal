@@ -1,0 +1,10 @@
+<p>Lines that scroll off the top are kept, 5,000 of them unless you change it in Preferences. The scroller beside the text, the mouse wheel or trackpad, and <kbd>⇧Page Up</kbd> and <kbd>⇧Page Down</kbd> go back through them. The scroller is at the left with the NeXT scroller style and at the right with the Mac or Windows style (Workspace Preferences).</p>
+<p>While you read back, new output doesn't move what you are reading. Typing or pasting takes you back to the bottom.</p>
+<h2>Selecting and copying</h2>
+<ul>
+  <li>Drag across text to select it, then choose <b>Edit › Copy</b> (<kbd>⌘C</kbd>). Copy leaves out spaces at the ends of lines and joins lines that were only wrapped to fit the window.</li>
+  <li><b>Edit › Paste</b> (<kbd>⌘V</kbd>) types what you copied into the shell. Pasting several lines can run several commands.</li>
+  <li>Clicking with the middle button pastes the text you last selected, without copying it first.</li>
+  <li>Click with the right button for <b>Copy</b>, <b>Paste</b>, <b>Select All</b> and <b>Restart Terminal</b>.</li>
+</ul>
+<note>Some programs, such as editors and <code>top</code>, use the mouse themselves. Hold <kbd>Shift</kbd> to select, scroll or use the right-click menu in Terminal instead.</note>

@@ -1,0 +1,25 @@
+<p>Each Terminal window is a session of its own: a shell, started in your home folder, that runs the commands you type. The window's title shows the folder the shell is in and, while a command runs, its name.</p>
+<aside>
+  <h2>From the keyboard</h2>
+  <table>
+    <tr><td><kbd>⌘N</kbd></td><td>New Terminal</td></tr>
+    <tr><td><kbd>⌘O</kbd></td><td>New Terminal in a folder you choose</td></tr>
+    <tr><td><kbd>⌘T</kbd></td><td>Close or open the last Terminal window, keeping its shell</td></tr>
+    <tr><td><kbd>⌘W</kbd></td><td>Close Session</td></tr>
+    <tr><td><kbd>⌘C</kbd> <kbd>⌘V</kbd></td><td>Copy, Paste</td></tr>
+    <tr><td><kbd>⌘A</kbd></td><td>Select All</td></tr>
+    <tr><td><kbd>⌘M</kbd></td><td>Minimize</td></tr>
+    <tr><td><kbd>⌘,</kbd></td><td>Preferences</td></tr>
+    <tr><td><kbd>⇧Page Up</kbd> <kbd>⇧Page Down</kbd></td><td>Scroll back and forward a screen</td></tr>
+  </table>
+  <tip>Menu shortcuts use the Command key. On a PC keyboard that is the Start (Windows) key. Control keys, such as <kbd>Control-C</kbd>, go to the shell.</tip>
+  <related>
+    <ref id="closing">Closing sessions and quitting</ref>
+    <ref id="preferences">Preferences and profiles</ref>
+  </related>
+</aside>
+<img src="terminal-window.png" width="560"/>
+<p><b>Session › New Terminal</b> opens another window with its own shell. <b>New Terminal in Directory…</b> asks for a folder and starts the shell there.</p>
+<p>New windows are 80 columns by 25 rows. Drag a window's edge to resize it: while you drag, the middle of the window shows how many columns and rows it will have, and what is running is told the new size.</p>
+<p><b>Session › Close Terminal</b> puts the last window you used away without ending its shell; the same item, now named <b>Open Terminal</b>, brings it back. Minimizing or hiding Terminal also keeps every shell running.</p>
+<p>The shell is the one in your <code>SHELL</code> setting, else your account's shell, else <code>/bin/sh</code>.</p>
