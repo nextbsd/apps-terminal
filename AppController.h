@@ -5,7 +5,6 @@
 {
   NSMutableArray *_windows;
   NSPanel *_preferences;
-  NSWindow *_help;
   NSWindow *_lastTerminalWindow; /* owned by _windows */
   NSButton *_fontButton, *_bell, *_blink, *_closeOnExit, *_confirmClose, *_showProcess;
   NSButton *_transparencyEnabled, *_transparencySampleOnMoveOnly;
@@ -39,5 +38,4 @@
 - (void)changeSettings:(id)sender;
 - (void)changeDimensions:(id)sender;
 - (void)restoreDefaults:(id)sender;
-- (void)showHelp:(id)sender;
 @end
