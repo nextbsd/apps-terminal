@@ -75,7 +75,6 @@ label (NSView *view, NSString *text, CGFloat y)
   [[NSNotificationCenter defaultCenter] removeObserver:self];
   RELEASE (_windows);
   RELEASE (_preferences);
-  RELEASE (_help);
   [super dealloc];
 }
 
@@ -106,7 +105,6 @@ label (NSView *view, NSString *text, CGFloat y)
   [main setSubmenu:window forItem:[main itemWithTitle:@"Window"]];
   add_item (window, @"Minimize", @selector (performMiniaturize:), @"m", nil);
   [NSApp setWindowsMenu:window];
-  add_item (main, @"Terminal Help", @selector (showHelp:), @"?", self);
   add_item (main, @"Hide Terminal", @selector (hide:), @"h", NSApp);
   add_item (main, @"Quit", @selector (terminate:), @"q", NSApp);
   [NSApp setMainMenu:main];
@@ -713,43 +711,5 @@ label (NSView *view, NSString *text, CGFloat y)
 {
   [TerminalPreferences resetTerminalPreferences];
   [self refreshPreferences];
-}
-
-- (void)showHelp:(id)sender
-{
-  if (!_help)
-    {
-      _help = [[NSWindow alloc]
-          initWithContentRect:NSMakeRect (160, 120, 730, 580)
-                    styleMask:NSTitledWindowMask | NSClosableWindowMask
-                              | NSResizableWindowMask
-                      backing:NSBackingStoreBuffered
-                        defer:NO];
-      [_help setTitle:@"Terminal Help"];
-      [_help setReleasedWhenClosed:NO];
-      NSScrollView *scroll = AUTORELEASE (
-          [[NSScrollView alloc] initWithFrame:[[_help contentView] bounds]]);
-      [scroll setHasVerticalScroller:YES];
-      [scroll setAutoresizingMask:NSViewWidthSizable | NSViewHeightSizable];
-      NSTextView *text = AUTORELEASE (
-          [[NSTextView alloc] initWithFrame:[[scroll contentView] bounds]]);
-      [text setEditable:NO];
-      [text setVerticallyResizable:YES];
-      [text setHorizontallyResizable:NO];
-      [text setAutoresizingMask:NSViewWidthSizable];
-      [[text textContainer] setWidthTracksTextView:YES];
-      [text setFont:[NSFont userFixedPitchFontOfSize:13]];
-      NSString *path = [[NSBundle mainBundle] pathForResource:@"Help"
-                                                       ofType:@"txt"];
-      NSString *help = [NSString stringWithContentsOfFile:path
-                                                 encoding:NSUTF8StringEncoding
-                                                    error:NULL];
-      [text setString:help ? help
-                           : @"Terminal Help could not be loaded from the "
-                             @"application bundle."];
-      [scroll setDocumentView:text];
-      [_help setContentView:scroll];
-    }
-  [_help makeKeyAndOrderFront:nil];
 }
 @end

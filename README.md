@@ -46,8 +46,9 @@ Terminal's `org.gap.Terminal` domain and legacy `Terminal` settings are left
 untouched; existing settings from those domains are not imported.
 Tests require a display; use `xvfb-run -a make check` for an isolated display.
 
-See [bundled offline Help](Resources/Help.txt) for usage, lifecycle, preferences,
-and compatibility limits. Help is also available from the application menu.
+Help → Terminal Help opens the help book, `Resources/Terminal.help`, in
+Help.app. [Resources/Help.txt](Resources/Help.txt) keeps the upstream notes on
+usage, lifecycle, preferences and compatibility limits; it is no longer bundled.
 
 TerminalView and preference storage were adapted from Ycode under GPL-2.0-or-later.
 Original copyright/author notices are retained. The standalone app has its own
