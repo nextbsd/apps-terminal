@@ -42,11 +42,41 @@ add_item (NSMenu *menu, NSString *title, SEL action, NSString *key, id target)
   RELEASE (item);
 }
 
+/* The Preferences window's layout (nextbsd/nextbsd#871), in the sizes
+   the theme draws controls at (nextbsd-theme AppearanceMetrics.h). */
+#define TPMargin 24.0      /* METRICS_CONTENT_SIDE_MARGIN */
+#define TPTopMargin 15.0   /* METRICS_CONTENT_TOP_MARGIN */
+#define TPBottomMargin 20.0 /* METRICS_CONTENT_BOTTOM_MARGIN */
+#define TPLabelGap 8.0     /* METRICS_SPACE_8: a control and its label */
+#define TPStackGap 16.0    /* METRICS_SPACE_16: two controls stacked */
+#define TPGroupGap 20.0    /* METRICS_SPACE_20: two groups */
+#define TPColumnGap 24.0   /* METRICS_SPACE_24 */
+#define TPButtonGap 12.0   /* METRICS_BUTTON_VERT_INTERSPACE */
+#define TPFieldHeight 22.0 /* METRICS_TEXT_INPUT_FIELD_HEIGHT */
+#define TPButtonHeight 20.0 /* METRICS_BUTTON_HEIGHT */
+#define TPCheckHeight 18.0 /* METRICS_RADIO_BUTTON_SIZE */
+#define TPCheckSpacing 20.0 /* METRICS_RADIO_BUTTON_LINE_SPACING */
+#define TPWellHeight 30.0
+#define TPProfileWidth 210.0
+#define TPSettingsWidth 440.0
+#define TPLabelWidth 190.0 /* a label and the control after it */
+#define TPSliderLabelWidth 230.0
+#define TPWidth (TPMargin + TPProfileWidth + TPColumnGap + TPSettingsWidth \
+                 + TPMargin)
+#define TPHeight 667.0
+
+/* A frame given by its distance from the top of the window. */
+static NSRect
+tp_rect (CGFloat x, CGFloat top, CGFloat width, CGFloat height)
+{
+  return NSMakeRect (x, TPHeight - top - height, width, height);
+}
+
 static NSTextField *
-label (NSView *view, NSString *text, CGFloat y)
+label (NSView *view, NSString *text, NSRect frame)
 {
   NSTextField *field = AUTORELEASE (
-      [[NSTextField alloc] initWithFrame:NSMakeRect (20, y, 190, 24)]);
+      [[NSTextField alloc] initWithFrame:frame]);
   [field setStringValue:text];
   [field setEditable:NO];
   [field setSelectable:NO];
@@ -312,35 +342,121 @@ label (NSView *view, NSString *text, CGFloat y)
   if (!_preferences)
     {
       _preferences = [[TerminalPreferencesPanel alloc]
-          initWithContentRect:NSMakeRect (180, 180, 720, 750)
+          initWithContentRect:NSMakeRect (180, 180, TPWidth, TPHeight)
                     styleMask:NSTitledWindowMask | NSClosableWindowMask
                       backing:NSBackingStoreBuffered
                         defer:NO];
       [_preferences setTitle:@"Terminal Preferences"];
       [_preferences setReleasedWhenClosed:NO];
       NSView *view = [_preferences contentView];
-      label (view, @"Fixed-pitch font (6–72 pt)", 345);
+      /* Two columns: profiles on the left, the selected profile's
+         settings on the right. "top" runs down each column. */
+      CGFloat left = TPMargin;
+      CGFloat right = TPMargin + TPProfileWidth + TPColumnGap;
+      CGFloat control = right + TPLabelWidth;
+      CGFloat top = TPTopMargin;
+      int i;
+
+      /* Transparency. */
+      _transparencyEnabled = AUTORELEASE ([[NSButton alloc]
+          initWithFrame:tp_rect (right, top, TPSettingsWidth, TPCheckHeight)]);
+      [_transparencyEnabled setTitle:@"Enable transparency"];
+      [_transparencyEnabled setButtonType:NSSwitchButton];
+      [_transparencyEnabled setTarget:self];
+      [_transparencyEnabled setAction:@selector (toggleTransparency:)];
+      [_transparencyEnabled setToolTip:@"Turn off to stop all background sampling; the amount is preserved."];
+      [view addSubview:_transparencyEnabled];
+      top += TPCheckSpacing;
+      _transparencySampleOnMoveOnly = AUTORELEASE ([[NSButton alloc]
+          initWithFrame:tp_rect (right, top, TPSettingsWidth, TPCheckHeight)]);
+      [_transparencySampleOnMoveOnly setTitle:@"Sample only when window moves"];
+      [_transparencySampleOnMoveOnly setButtonType:NSSwitchButton];
+      [_transparencySampleOnMoveOnly setTarget:self];
+      [_transparencySampleOnMoveOnly setAction:@selector (toggleTransparencySampleOnMoveOnly:)];
+      [view addSubview:_transparencySampleOnMoveOnly];
+      top += TPCheckHeight + TPStackGap;
+      label (view, @"Background transparency",
+             tp_rect (right, top, TPSliderLabelWidth - TPLabelGap, TPFieldHeight));
+      _transparency = AUTORELEASE ([[NSSlider alloc]
+          initWithFrame:tp_rect (right + TPSliderLabelWidth, top,
+                                 TPSettingsWidth - TPSliderLabelWidth,
+                                 TPFieldHeight)]);
+      [_transparency setMinValue:0];
+      [_transparency setMaxValue:1];
+      [_transparency setContinuous:NO];
+      [_transparency setTarget:self];
+      [_transparency setAction:@selector (changeTransparency:)];
+      [_transparency setToolTip:@"Left: solid background. Right: sampled background with opaque text."];
+      [view addSubview:_transparency];
+      top += TPFieldHeight + TPStackGap;
+      _transparencySampleIntervalLabel = label (view, @"",
+          tp_rect (right, top, TPSliderLabelWidth - TPLabelGap, TPFieldHeight));
+      _transparencySampleInterval = AUTORELEASE ([[NSSlider alloc]
+          initWithFrame:tp_rect (right + TPSliderLabelWidth, top,
+                                 TPSettingsWidth - TPSliderLabelWidth,
+                                 TPFieldHeight)]);
+      [_transparencySampleInterval setMinValue:1];
+      [_transparencySampleInterval setMaxValue:10];
+      [_transparencySampleInterval setNumberOfTickMarks:10];
+      [_transparencySampleInterval setAllowsTickMarkValuesOnly:YES];
+      [_transparencySampleInterval setContinuous:YES];
+      [_transparencySampleInterval setTarget:self];
+      [_transparencySampleInterval setAction:@selector (changeTransparencySampleInterval:)];
+      [_transparencySampleInterval setToolTip:@"Seconds between background samples: 1–10 (default 5)."];
+      [view addSubview:_transparencySampleInterval];
+      top += TPFieldHeight + TPGroupGap;
+
+      /* Sessions. */
+      NSButton **sessionChecks[] = { &_confirmClose, &_showProcess,
+                                     &_closeOnExit };
+      NSString *sessionTitles[] = { @"Confirm closing sessions with running jobs",
+                                    @"Show running process in window title",
+                                    @"Close terminal session when process exits" };
+      for (i = 0; i < 3; i++)
+        {
+          NSButton *button = AUTORELEASE ([[NSButton alloc]
+              initWithFrame:tp_rect (right, top, TPSettingsWidth,
+                                     TPCheckHeight)]);
+          *sessionChecks[i] = button;
+          [button setTitle:sessionTitles[i]];
+          [button setButtonType:NSSwitchButton];
+          [button setTarget:self];
+          [button setAction:@selector (changeSettings:)];
+          [view addSubview:button];
+          top += i < 2 ? TPCheckSpacing : TPCheckHeight;
+        }
+      top += TPGroupGap;
+
+      /* Font, colours, cursor and history. */
+      label (view, @"Fixed-pitch font (6–72 pt)",
+             tp_rect (right, top, TPLabelWidth - TPLabelGap, TPFieldHeight));
       _fontButton = AUTORELEASE ([[TerminalFontButton alloc]
-          initWithFrame:NSMakeRect (210, 340, 250, 32)]);
+          initWithFrame:tp_rect (control, top + 1,
+                                 TPSettingsWidth - TPLabelWidth,
+                                 TPButtonHeight)]);
       [_fontButton setTarget:self];
       [_fontButton setAction:@selector (chooseFont:)];
       [view addSubview:_fontButton];
+      top += TPFieldHeight + TPStackGap;
       NSString *names[] = { @"Foreground", @"Background", @"Cursor color" };
       NSColorWell **wells[] = { &_foreground, &_background, &_cursor };
-      int i;
       for (i = 0; i < 3; i++)
         {
-          CGFloat y = 295 - i * 45;
-          label (view, names[i], y);
+          label (view, names[i],
+                 tp_rect (right, top + (TPWellHeight - TPFieldHeight) / 2,
+                          TPLabelWidth - TPLabelGap, TPFieldHeight));
           *wells[i] = AUTORELEASE ([[NSColorWell alloc]
-              initWithFrame:NSMakeRect (210, y - 3, 75, 30)]);
+              initWithFrame:tp_rect (control, top, 75, TPWellHeight)]);
           [*wells[i] setTarget:self];
           [*wells[i] setAction:@selector (changeColors:)];
           [view addSubview:*wells[i]];
+          top += TPWellHeight + TPStackGap;
         }
-      label (view, @"Cursor shape", 160);
-      _shape = AUTORELEASE (
-          [[NSPopUpButton alloc] initWithFrame:NSMakeRect (210, 157, 250, 28)]);
+      label (view, @"Cursor shape",
+             tp_rect (right, top, TPLabelWidth - TPLabelGap, TPFieldHeight));
+      _shape = AUTORELEASE ([[NSPopUpButton alloc]
+          initWithFrame:tp_rect (control, top, TPSettingsWidth - TPLabelWidth,
+                                 TPFieldHeight)]);
       [_shape
           addItemsWithTitles:[NSArray arrayWithObjects:@"Program controlled",
                                                        @"Filled block",
@@ -350,17 +466,20 @@ label (NSView *view, NSString *text, CGFloat y)
       [_shape setTarget:self];
       [_shape setAction:@selector (changeSettings:)];
       [view addSubview:_shape];
-      label (view, @"History lines (0–50,000)", 118);
-      _history = AUTORELEASE (
-          [[NSTextField alloc] initWithFrame:NSMakeRect (210, 115, 120, 26)]);
+      top += TPFieldHeight + TPStackGap;
+      label (view, @"History lines (0–50,000)",
+             tp_rect (right, top, TPLabelWidth - TPLabelGap, TPFieldHeight));
+      _history = AUTORELEASE ([[NSTextField alloc]
+          initWithFrame:tp_rect (control, top, 120, TPFieldHeight)]);
       [_history setTarget:self];
       [_history setAction:@selector (changeSettings:)];
       [_history setDelegate:(id)self];
       [view addSubview:_history];
-      _bell = AUTORELEASE (
-          [[NSButton alloc] initWithFrame:NSMakeRect (20, 72, 190, 28)]);
-      _blink = AUTORELEASE (
-          [[NSButton alloc] initWithFrame:NSMakeRect (230, 72, 220, 28)]);
+      top += TPFieldHeight + TPStackGap;
+      _bell = AUTORELEASE ([[NSButton alloc]
+          initWithFrame:tp_rect (right, top, TPLabelWidth, TPCheckHeight)]);
+      _blink = AUTORELEASE ([[NSButton alloc]
+          initWithFrame:tp_rect (right + 210, top, 220, TPCheckHeight)]);
       [_bell setTitle:@"Audible bell"];
       [_blink setTitle:@"Blink active cursor"];
       NSArray *checks = [NSArray arrayWithObjects:_bell, _blink, nil];
@@ -372,26 +491,21 @@ label (NSView *view, NSString *text, CGFloat y)
           [button setAction:@selector (changeSettings:)];
           [view addSubview:button];
         }
-      /* Make room below the existing controls for the new-window grid settings.
-       */
-      {
-        NSEnumerator *enumerator = [[view subviews] objectEnumerator];
-        NSView *control;
-        while ((control = [enumerator nextObject]) != nil)
-          {
-            NSPoint origin = [control frame].origin;
-            origin.y += 110;
-            [control setFrameOrigin:origin];
-          }
-      }
-      [label (view, @"New window size (characters)", 145)
-          setFrameSize:NSMakeSize (300, 24)];
-      label (view, @"Columns (2–1,000)", 112);
-      label (view, @"Rows (2–1,000)", 77);
-      _columns = AUTORELEASE (
-          [[NSTextField alloc] initWithFrame:NSMakeRect (210, 110, 120, 26)]);
-      _rows = AUTORELEASE (
-          [[NSTextField alloc] initWithFrame:NSMakeRect (210, 75, 120, 26)]);
+      top += TPCheckHeight + TPGroupGap;
+
+      /* New window size. */
+      label (view, @"New window size (characters)",
+             tp_rect (right, top, 300, TPFieldHeight));
+      top += TPFieldHeight + TPLabelGap;
+      label (view, @"Columns (2–1,000)",
+             tp_rect (right, top, TPLabelWidth - TPLabelGap, TPFieldHeight));
+      _columns = AUTORELEASE ([[NSTextField alloc]
+          initWithFrame:tp_rect (control, top, 120, TPFieldHeight)]);
+      top += TPFieldHeight + TPStackGap;
+      label (view, @"Rows (2–1,000)",
+             tp_rect (right, top, TPLabelWidth - TPLabelGap, TPFieldHeight));
+      _rows = AUTORELEASE ([[NSTextField alloc]
+          initWithFrame:tp_rect (control, top, 120, TPFieldHeight)]);
       {
         NSEnumerator *enumerator =
             [[NSArray arrayWithObjects:_columns, _rows, nil] objectEnumerator];
@@ -404,93 +518,31 @@ label (NSView *view, NSString *text, CGFloat y)
             [view addSubview:field];
           }
       }
-      NSButton *reset = AUTORELEASE (
-          [[NSButton alloc] initWithFrame:NSMakeRect (290, 20, 170, 32)]);
+      NSButton *reset = AUTORELEASE ([[NSButton alloc]
+          initWithFrame:NSMakeRect (TPWidth - TPMargin - 170, TPBottomMargin,
+                                    170, TPButtonHeight)]);
       [reset setTitle:@"Restore Defaults"];
       [reset setTarget:self];
       [reset setAction:@selector (restoreDefaults:)];
       [view addSubview:reset];
-      {
-        NSEnumerator *enumerator = [[view subviews] objectEnumerator];
-        NSView *control;
-        while ((control = [enumerator nextObject]) != nil)
-          {
-            NSPoint origin = [control frame].origin;
-            origin.x += 240;
-            [control setFrameOrigin:origin];
-          }
-      }
-      _closeOnExit = AUTORELEASE (
-          [[NSButton alloc] initWithFrame:NSMakeRect (260, 500, 440, 28)]);
-      [_closeOnExit setTitle:@"Close terminal session when process exits"];
-      [_closeOnExit setButtonType:NSSwitchButton];
-      [_closeOnExit setTarget:self];
-      [_closeOnExit setAction:@selector (changeSettings:)];
-      [view addSubview:_closeOnExit];
-      NSButton **sessionChecks[] = { &_confirmClose, &_showProcess };
-      NSString *sessionTitles[] = { @"Confirm closing sessions with running jobs",
-                                    @"Show running process in window title" };
-      for (i = 0; i < 2; i++)
-        {
-          NSButton *button = AUTORELEASE ([[NSButton alloc]
-              initWithFrame:NSMakeRect (260, 570 - i * 35, 440, 28)]);
-          *sessionChecks[i] = button;
-          [button setTitle:sessionTitles[i]];
-          [button setButtonType:NSSwitchButton];
-          [button setTarget:self];
-          [button setAction:@selector (changeSettings:)];
-          [view addSubview:button];
-        }
-      _transparencyEnabled = AUTORELEASE ([[NSButton alloc]
-          initWithFrame:NSMakeRect (260, 710, 440, 28)]);
-      [_transparencyEnabled setTitle:@"Enable transparency"];
-      [_transparencyEnabled setButtonType:NSSwitchButton];
-      [_transparencyEnabled setTarget:self];
-      [_transparencyEnabled setAction:@selector (toggleTransparency:)];
-      [_transparencyEnabled setToolTip:@"Turn off to stop all background sampling; the amount is preserved."];
-      [view addSubview:_transparencyEnabled];
-      _transparencySampleOnMoveOnly = AUTORELEASE ([[NSButton alloc]
-          initWithFrame:NSMakeRect (260, 675, 440, 28)]);
-      [_transparencySampleOnMoveOnly setTitle:@"Sample only when window moves"];
-      [_transparencySampleOnMoveOnly setButtonType:NSSwitchButton];
-      [_transparencySampleOnMoveOnly setTarget:self];
-      [_transparencySampleOnMoveOnly setAction:@selector (toggleTransparencySampleOnMoveOnly:)];
-      [view addSubview:_transparencySampleOnMoveOnly];
-      NSTextField *transparencyLabel = label (view, @"Background transparency", 640);
-      [transparencyLabel setFrame:NSMakeRect (260, 640, 230, 24)];
-      _transparency = AUTORELEASE ([[NSSlider alloc]
-          initWithFrame:NSMakeRect (490, 640, 200, 24)]);
-      [_transparency setMinValue:0];
-      [_transparency setMaxValue:1];
-      [_transparency setContinuous:NO];
-      [_transparency setTarget:self];
-      [_transparency setAction:@selector (changeTransparency:)];
-      [_transparency setToolTip:@"Left: solid background. Right: sampled background with opaque text."];
-      [view addSubview:_transparency];
-      _transparencySampleIntervalLabel = label (view, @"", 605);
-      [_transparencySampleIntervalLabel setFrame:NSMakeRect (260, 605, 230, 24)];
-      _transparencySampleInterval = AUTORELEASE ([[NSSlider alloc]
-          initWithFrame:NSMakeRect (490, 605, 200, 24)]);
-      [_transparencySampleInterval setMinValue:1];
-      [_transparencySampleInterval setMaxValue:10];
-      [_transparencySampleInterval setNumberOfTickMarks:10];
-      [_transparencySampleInterval setAllowsTickMarkValuesOnly:YES];
-      [_transparencySampleInterval setContinuous:YES];
-      [_transparencySampleInterval setTarget:self];
-      [_transparencySampleInterval setAction:@selector (changeTransparencySampleInterval:)];
-      [_transparencySampleInterval setToolTip:@"Seconds between background samples: 1–10 (default 5)."];
-      [view addSubview:_transparencySampleInterval];
-      label (view, @"Profiles", 460);
-      _profiles = AUTORELEASE (
-          [[NSPopUpButton alloc] initWithFrame:NSMakeRect (20, 422, 210, 28)]);
+
+      /* Profiles. */
+      top = TPTopMargin;
+      label (view, @"Profiles",
+             tp_rect (left, top, TPProfileWidth, TPFieldHeight));
+      top += TPFieldHeight + TPLabelGap;
+      _profiles = AUTORELEASE ([[NSPopUpButton alloc]
+          initWithFrame:tp_rect (left, top, TPProfileWidth, TPFieldHeight)]);
       [_profiles setTarget:self];
       [_profiles setAction:@selector (selectProfile:)];
       [view addSubview:_profiles];
-      _profileName = AUTORELEASE (
-          [[NSTextField alloc] initWithFrame:NSMakeRect (20, 382, 210, 26)]);
+      top += TPFieldHeight + TPStackGap;
+      _profileName = AUTORELEASE ([[NSTextField alloc]
+          initWithFrame:tp_rect (left, top, TPProfileWidth, TPFieldHeight)]);
       [_profileName
           setToolTip:@"Enter a unique name, then choose Save Copy or Rename."];
       [view addSubview:_profileName];
+      top += TPFieldHeight + TPStackGap;
       NSArray *titles =
           [NSArray arrayWithObjects:@"Save Copy…", @"Rename", @"Delete…",
                                     @"Use as Default", @"Open New Terminal",
@@ -503,7 +555,8 @@ label (NSView *view, NSString *text, CGFloat y)
       for (i = 0; i < 6; i++)
         {
           NSButton *button = AUTORELEASE ([[NSButton alloc]
-              initWithFrame:NSMakeRect (20, 340 - i * 40, 210, 32)]);
+              initWithFrame:tp_rect (left, top, TPProfileWidth,
+                                     TPButtonHeight)]);
           [button setTitle:[titles objectAtIndex:i]];
           [button setTarget:self];
           [button setAction:actions[i]];
@@ -514,13 +567,13 @@ label (NSView *view, NSString *text, CGFloat y)
             _deleteProfile = button;
           if (i == 3)
             _defaultProfile = button;
+          top += TPButtonHeight + (i < 5 ? TPButtonGap : TPStackGap);
         }
-      _profileStatus = label (view, @"", 80);
-      [_profileStatus setFrameSize:NSMakeSize (210, 50)];
-      NSTextField *hint = label (
-          view, @"Enter a name above to Save Copy. Edits save automatically.",
-          20);
-      [hint setFrameSize:NSMakeSize (210, 55)];
+      _profileStatus = label (view, @"",
+                              tp_rect (left, top, TPProfileWidth, 50));
+      top += 50 + TPStackGap;
+      label (view, @"Enter a name above to Save Copy. Edits save automatically.",
+             tp_rect (left, top, TPProfileWidth, 55));
     }
   [self refreshPreferences];
   [_preferences makeKeyAndOrderFront:nil];
