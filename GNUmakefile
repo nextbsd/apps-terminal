@@ -5,6 +5,7 @@ include $(GNUSTEP_MAKEFILES)/common.make
 APP_NAME = Terminal
 VERSION = 1.0
 Terminal_OBJC_FILES = main.m AppController.m TerminalView.m TerminalPreferences.m TerminalWallpaper.m Terminal/TerminalParser_VT100.m
+Terminal_C_FILES = TerminalProcess.c
 Terminal_CFLAGS = -std=c99
 # X11 supplies mouse state while the window manager owns the resize drag.
 ifneq ($(shell pkg-config --exists x11 && echo yes),)
