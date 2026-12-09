@@ -19,6 +19,7 @@
 #import <AppKit/NSInterfaceStyle.h>
 #import "TerminalPreferences.h"
 #import "TerminalWallpaper.h"
+#include "TerminalProcess.h"
 #import <GNUstepGUI/GSTheme.h>
 /* libs-gui's current display server (GSDisplayServer.h is X11-only
    here). */
@@ -1225,6 +1226,15 @@ TerminalScrollerOnLeft (void)
                            [NSCharacterSet whitespaceAndNewlineCharacterSet]];
         }
     }
+#elif !defined(_WIN32)
+  if (_master >= 0)
+    {
+      pid_t foreground = tcgetpgrp (_master);
+      char name[64];
+      if (foreground > 0 && foreground != _session
+          && terminal_process_name (foreground, name, sizeof (name)) == 0)
+        return [NSString stringWithUTF8String:name];
+    }
 #endif
   return nil;
 }
@@ -1244,6 +1254,19 @@ TerminalScrollerOnLeft (void)
           directory[length] = 0;
           NSString *current = [[NSFileManager defaultManager]
               stringWithFileSystemRepresentation:directory length:length];
+          if (current)
+            ASSIGNCOPY (_directory, current);
+        }
+    }
+#elif !defined(_WIN32)
+  if (_child > 0)
+    {
+      char directory[4096];
+      if (terminal_process_cwd (_child, directory, sizeof (directory)) == 0)
+        {
+          NSString *current = [[NSFileManager defaultManager]
+              stringWithFileSystemRepresentation:directory
+                                          length:strlen (directory)];
           if (current)
             ASSIGNCOPY (_directory, current);
         }
