@@ -74,6 +74,13 @@
   BOOL _blinkOn, _cursorBlink;
   int _cursorShape;
   NSTimeInterval _lastBlink;
+  /* Input methods: the text being composed (drawn at the cursor), nil
+     when none; the key -interpretKeyEvents: is on, and whether something
+     took it. */
+  NSAttributedString *_marked;
+  NSRange _markedSelection;
+  NSEvent *_currentKey;
+  BOOL _keyHandled;
 }
 
 /** Starts an interactive shell in directory. Repeated calls preserve a running
