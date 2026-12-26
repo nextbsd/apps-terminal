@@ -1,0 +1,25 @@
+<p>Terminal のウインドウは、それぞれが独立したセッションです。ホームフォルダで起動したシェルが、入力したコマンドを実行します。ウインドウのタイトルには、シェルのいるフォルダと、コマンドの実行中はその名前が表示されます。</p>
+<aside>
+  <h2>キーボードで</h2>
+  <table>
+    <tr><td><kbd>⌘N</kbd></td><td>新規 Terminal</td></tr>
+    <tr><td><kbd>⌘O</kbd></td><td>選んだフォルダで新規 Terminal</td></tr>
+    <tr><td><kbd>⌘T</kbd></td><td>最後に使った Terminal のウインドウを、シェルを残したまま閉じる、または開く</td></tr>
+    <tr><td><kbd>⌘W</kbd></td><td>セッションを閉じる</td></tr>
+    <tr><td><kbd>⌘C</kbd> <kbd>⌘V</kbd></td><td>コピー、ペースト</td></tr>
+    <tr><td><kbd>⌘A</kbd></td><td>すべてを選択</td></tr>
+    <tr><td><kbd>⌘M</kbd></td><td>最小化</td></tr>
+    <tr><td><kbd>⌘,</kbd></td><td>環境設定</td></tr>
+    <tr><td><kbd>⇧Page Up</kbd> <kbd>⇧Page Down</kbd></td><td>1 画面ぶん前や後ろへスクロール</td></tr>
+  </table>
+  <tip>メニューのショートカットには Command キーを使います。PC のキーボードではスタート (Windows) キーです。<kbd>Control-C</kbd> などの Control キーはシェルに送られます。</tip>
+  <related>
+    <ref id="closing">セッションを閉じる、終了する</ref>
+    <ref id="preferences">環境設定とプロファイル</ref>
+  </related>
+</aside>
+<img src="terminal-window.png" width="560"/>
+<p><b>セッション › 新規 Terminal</b> で、別のシェルを持つウインドウをもう 1 つ開きます。<b>ディレクトリを指定して新規 Terminal...</b> では、フォルダを尋ね、そこでシェルを起動します。</p>
+<p>新しいウインドウは 80 桁 25 行です。ウインドウの端をドラッグすると大きさが変わります。ドラッグ中はウインドウの中央に桁数と行数が表示され、実行中のプログラムには新しい大きさが伝えられます。</p>
+<p><b>セッション › Terminal を閉じる</b>は、最後に使ったウインドウを、シェルを終わらせずにしまいます。同じ項目が <b>Terminal を開く</b>に変わり、それを選ぶとウインドウが戻ります。Terminal を最小化したり隠したりしても、シェルはすべて動き続けます。</p>
+<p>シェルは、<code>SHELL</code> の設定にあるもの、なければアカウントのシェル、それもなければ <code>/bin/sh</code> です。</p>
