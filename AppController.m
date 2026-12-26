@@ -110,36 +110,36 @@ label (NSView *view, NSString *text, NSRect frame)
 
 - (void)buildMenus
 {
-  NSMenu *main = AUTORELEASE ([[NSMenu alloc] initWithTitle:@"Terminal"]);
-  add_item (main, @"About Terminal", @selector (orderFrontStandardAboutPanel:),
+  NSMenu *main = AUTORELEASE ([[NSMenu alloc] initWithTitle:NSLocalizedString(@"Terminal", nil)]);
+  add_item (main, NSLocalizedString(@"About Terminal", nil), @selector (orderFrontStandardAboutPanel:),
             @"", NSApp);
-  add_item (main, @"Preferences…", @selector (showPreferences:), @",", self);
-  NSMenu *session = AUTORELEASE ([[NSMenu alloc] initWithTitle:@"Session"]);
-  add_item (main, @"Session", NULL, @"", nil);
-  [main setSubmenu:session forItem:[main itemWithTitle:@"Session"]];
-  add_item (session, @"New Terminal", @selector (newTerminal:), @"n", self);
-  add_item (session, @"New Terminal in Directory…",
+  add_item (main, NSLocalizedString(@"Preferences…", nil), @selector (showPreferences:), @",", self);
+  NSMenu *session = AUTORELEASE ([[NSMenu alloc] initWithTitle:NSLocalizedString(@"Session", nil)]);
+  add_item (main, NSLocalizedString(@"Session", nil), NULL, @"", nil);
+  [main setSubmenu:session forItem:[main itemWithTitle:NSLocalizedString(@"Session", nil)]];
+  add_item (session, NSLocalizedString(@"New Terminal", nil), @selector (newTerminal:), @"n", self);
+  add_item (session, NSLocalizedString(@"New Terminal in Directory…", nil),
             @selector (newTerminalInDirectory:), @"o", self);
-  add_item (session, @"Close Terminal", @selector (toggleTerminal:), @"t",
+  add_item (session, NSLocalizedString(@"Close Terminal", nil), @selector (toggleTerminal:), @"t",
             self);
-  add_item (session, @"Restart Shell", @selector (restart:), @"", nil);
-  add_item (session, @"Close Session", @selector (performClose:), @"w", nil);
-  NSMenu *edit = AUTORELEASE ([[NSMenu alloc] initWithTitle:@"Edit"]);
-  add_item (main, @"Edit", NULL, @"", nil);
-  [main setSubmenu:edit forItem:[main itemWithTitle:@"Edit"]];
-  add_item (edit, @"Copy", @selector (copy:), @"c", nil);
-  add_item (edit, @"Paste", @selector (paste:), @"v", nil);
-  add_item (edit, @"Select All", @selector (selectAll:), @"a", nil);
-  NSMenu *window = AUTORELEASE ([[NSMenu alloc] initWithTitle:@"Window"]);
-  add_item (main, @"Window", NULL, @"", nil);
-  [main setSubmenu:window forItem:[main itemWithTitle:@"Window"]];
-  add_item (window, @"Minimize", @selector (performMiniaturize:), @"m", nil);
+  add_item (session, NSLocalizedString(@"Restart Shell", nil), @selector (restart:), @"", nil);
+  add_item (session, NSLocalizedString(@"Close Session", nil), @selector (performClose:), @"w", nil);
+  NSMenu *edit = AUTORELEASE ([[NSMenu alloc] initWithTitle:NSLocalizedString(@"Edit", nil)]);
+  add_item (main, NSLocalizedString(@"Edit", nil), NULL, @"", nil);
+  [main setSubmenu:edit forItem:[main itemWithTitle:NSLocalizedString(@"Edit", nil)]];
+  add_item (edit, NSLocalizedString(@"Copy", nil), @selector (copy:), @"c", nil);
+  add_item (edit, NSLocalizedString(@"Paste", nil), @selector (paste:), @"v", nil);
+  add_item (edit, NSLocalizedString(@"Select All", nil), @selector (selectAll:), @"a", nil);
+  NSMenu *window = AUTORELEASE ([[NSMenu alloc] initWithTitle:NSLocalizedString(@"Window", nil)]);
+  add_item (main, NSLocalizedString(@"Window", nil), NULL, @"", nil);
+  [main setSubmenu:window forItem:[main itemWithTitle:NSLocalizedString(@"Window", nil)]];
+  add_item (window, NSLocalizedString(@"Minimize", nil), @selector (performMiniaturize:), @"m", nil);
   [NSApp setWindowsMenu:window];
-  add_item (main, @"Hide Terminal", @selector (hide:), @"h", NSApp);
-  add_item (main, @"Quit", @selector (terminate:), @"q", NSApp);
+  add_item (main, NSLocalizedString(@"Hide Terminal", nil), @selector (hide:), @"h", NSApp);
+  add_item (main, NSLocalizedString(@"Quit", nil), @selector (terminate:), @"q", NSApp);
   [NSApp setMainMenu:main];
   /* GNUstep uses the process name for the menu window when installing it. */
-  [[main window] setTitle:@"Terminal"];
+  [[main window] setTitle:NSLocalizedString(@"Terminal", nil)];
 }
 
 - (void)applicationDidFinishLaunching:(NSNotification *)notification
@@ -172,7 +172,7 @@ label (NSView *view, NSString *text, NSRect frame)
                     defer:NO];
   [window setReleasedWhenClosed:NO];
   [window setMinSize:NSMakeSize (240, 140)];
-  [window setTitle:[NSString stringWithFormat:@"Terminal — %@", directory]];
+  [window setTitle:[NSString stringWithFormat:NSLocalizedString(@"Terminal — %@", nil), directory]];
   TerminalView *terminal =
       [[TerminalView alloc] initWithFrame:[[window contentView] bounds]];
   [terminal setProfileName:profile];
@@ -227,8 +227,8 @@ label (NSView *view, NSString *text, NSRect frame)
 - (BOOL)validateMenuItem:(NSMenuItem *)item
 {
   if ([item action] == @selector (toggleTerminal:))
-    [item setTitle:[_lastTerminalWindow isVisible] ? @"Close Terminal"
-                                                   : @"Open Terminal"];
+    [item setTitle:[_lastTerminalWindow isVisible] ? NSLocalizedString(@"Close Terminal", nil)
+                                                   : NSLocalizedString(@"Open Terminal", nil)];
   return YES;
 }
 
@@ -238,7 +238,7 @@ label (NSView *view, NSString *text, NSRect frame)
   [panel setCanChooseFiles:NO];
   [panel setCanChooseDirectories:YES];
   [panel setAllowsMultipleSelection:NO];
-  [panel setTitle:@"Choose Working Directory"];
+  [panel setTitle:NSLocalizedString(@"Choose Working Directory", nil)];
   if ([panel runModal] == NSOKButton)
     [self openDirectory:[panel filename]];
 }
@@ -248,10 +248,10 @@ label (NSView *view, NSString *text, NSRect frame)
   if (![_windows containsObject:window]
       || ![(TerminalView *)[window contentView] requiresCloseConfirmation])
     return YES;
-  return NSRunAlertPanel (@"Close terminal session?",
-                          @"Processes are still running in this terminal. "
-                           @"Closing the session will terminate them.",
-                          @"Cancel", @"Close Session", nil) == NSAlertAlternateReturn;
+  return NSRunAlertPanel (NSLocalizedString(@"Close terminal session?", nil),
+                          NSLocalizedString(@"Processes are still running in this terminal. "
+                           @"Closing the session will terminate them.", nil),
+                          NSLocalizedString(@"Cancel", nil), NSLocalizedString(@"Close Session", nil), nil) == NSAlertAlternateReturn;
 }
 
 - (NSApplicationTerminateReply)applicationShouldTerminate:(NSApplication *)sender
@@ -260,10 +260,10 @@ label (NSView *view, NSString *text, NSRect frame)
   NSWindow *window;
   while ((window = [enumerator nextObject]))
     if ([(TerminalView *)[window contentView] requiresCloseConfirmation])
-      return NSRunAlertPanel (@"Quit Terminal?",
-                              @"Processes are still running in a terminal. "
-                               @"Quitting will terminate all sessions.",
-                              @"Cancel", @"Quit", nil) == NSAlertAlternateReturn
+      return NSRunAlertPanel (NSLocalizedString(@"Quit Terminal?", nil),
+                              NSLocalizedString(@"Processes are still running in a terminal. "
+                               @"Quitting will terminate all sessions.", nil),
+                              NSLocalizedString(@"Cancel", nil), NSLocalizedString(@"Quit", nil), nil) == NSAlertAlternateReturn
                  ? NSTerminateNow : NSTerminateCancel;
   return NSTerminateNow;
 }
@@ -303,11 +303,11 @@ label (NSView *view, NSString *text, NSRect frame)
       setEnabled:![[TerminalPreferences selectedProfileName]
                      isEqual:[TerminalPreferences defaultProfileName]]];
   [_profileStatus
-      setStringValue:[NSString stringWithFormat:@"New windows use: %@",
+      setStringValue:[NSString stringWithFormat:NSLocalizedString(@"New windows use: %@", nil),
                                                 [TerminalPreferences
                                                     defaultProfileName]]];
   [_fontButton
-      setTitle:[NSString stringWithFormat:@"%@ %.0f pt…",
+      setTitle:[NSString stringWithFormat:NSLocalizedString(@"%@ %.0f pt…", nil),
                                           [[TerminalPreferences terminalFont]
                                               displayName],
                                           [[TerminalPreferences terminalFont]
@@ -323,7 +323,7 @@ label (NSView *view, NSString *text, NSRect frame)
       && ![TerminalPreferences terminalTransparencySampleOnMoveOnly]];
   [_transparencySampleInterval setDoubleValue:[TerminalPreferences terminalTransparencySampleInterval]];
   [_transparencySampleIntervalLabel setStringValue:[NSString
-      stringWithFormat:@"Sample interval: %.0f seconds",
+      stringWithFormat:NSLocalizedString(@"Sample interval: %.0f seconds", nil),
                        [TerminalPreferences terminalTransparencySampleInterval]]];
   [_cursor setColor:[TerminalPreferences terminalCursorColor]];
   [_shape selectItemAtIndex:[TerminalPreferences terminalCursorShape]];
@@ -346,7 +346,7 @@ label (NSView *view, NSString *text, NSRect frame)
                     styleMask:NSTitledWindowMask | NSClosableWindowMask
                       backing:NSBackingStoreBuffered
                         defer:NO];
-      [_preferences setTitle:@"Terminal Preferences"];
+      [_preferences setTitle:NSLocalizedString(@"Terminal Preferences", nil)];
       [_preferences setReleasedWhenClosed:NO];
       NSView *view = [_preferences contentView];
       /* Two columns: profiles on the left, the selected profile's
@@ -360,22 +360,22 @@ label (NSView *view, NSString *text, NSRect frame)
       /* Transparency. */
       _transparencyEnabled = AUTORELEASE ([[NSButton alloc]
           initWithFrame:tp_rect (right, top, TPSettingsWidth, TPCheckHeight)]);
-      [_transparencyEnabled setTitle:@"Enable transparency"];
+      [_transparencyEnabled setTitle:NSLocalizedString(@"Enable transparency", nil)];
       [_transparencyEnabled setButtonType:NSSwitchButton];
       [_transparencyEnabled setTarget:self];
       [_transparencyEnabled setAction:@selector (toggleTransparency:)];
-      [_transparencyEnabled setToolTip:@"Turn off to stop all background sampling; the amount is preserved."];
+      [_transparencyEnabled setToolTip:NSLocalizedString(@"Turn off to stop all background sampling; the amount is preserved.", nil)];
       [view addSubview:_transparencyEnabled];
       top += TPCheckSpacing;
       _transparencySampleOnMoveOnly = AUTORELEASE ([[NSButton alloc]
           initWithFrame:tp_rect (right, top, TPSettingsWidth, TPCheckHeight)]);
-      [_transparencySampleOnMoveOnly setTitle:@"Sample only when window moves"];
+      [_transparencySampleOnMoveOnly setTitle:NSLocalizedString(@"Sample only when window moves", nil)];
       [_transparencySampleOnMoveOnly setButtonType:NSSwitchButton];
       [_transparencySampleOnMoveOnly setTarget:self];
       [_transparencySampleOnMoveOnly setAction:@selector (toggleTransparencySampleOnMoveOnly:)];
       [view addSubview:_transparencySampleOnMoveOnly];
       top += TPCheckHeight + TPStackGap;
-      label (view, @"Background transparency",
+      label (view, NSLocalizedString(@"Background transparency", nil),
              tp_rect (right, top, TPSliderLabelWidth - TPLabelGap, TPFieldHeight));
       _transparency = AUTORELEASE ([[NSSlider alloc]
           initWithFrame:tp_rect (right + TPSliderLabelWidth, top,
@@ -386,7 +386,7 @@ label (NSView *view, NSString *text, NSRect frame)
       [_transparency setContinuous:NO];
       [_transparency setTarget:self];
       [_transparency setAction:@selector (changeTransparency:)];
-      [_transparency setToolTip:@"Left: solid background. Right: sampled background with opaque text."];
+      [_transparency setToolTip:NSLocalizedString(@"Left: solid background. Right: sampled background with opaque text.", nil)];
       [view addSubview:_transparency];
       top += TPFieldHeight + TPStackGap;
       _transparencySampleIntervalLabel = label (view, @"",
@@ -402,16 +402,16 @@ label (NSView *view, NSString *text, NSRect frame)
       [_transparencySampleInterval setContinuous:YES];
       [_transparencySampleInterval setTarget:self];
       [_transparencySampleInterval setAction:@selector (changeTransparencySampleInterval:)];
-      [_transparencySampleInterval setToolTip:@"Seconds between background samples: 1–10 (default 5)."];
+      [_transparencySampleInterval setToolTip:NSLocalizedString(@"Seconds between background samples: 1–10 (default 5).", nil)];
       [view addSubview:_transparencySampleInterval];
       top += TPFieldHeight + TPGroupGap;
 
       /* Sessions. */
       NSButton **sessionChecks[] = { &_confirmClose, &_showProcess,
                                      &_closeOnExit };
-      NSString *sessionTitles[] = { @"Confirm closing sessions with running jobs",
-                                    @"Show running process in window title",
-                                    @"Close terminal session when process exits" };
+      NSString *sessionTitles[] = { NSLocalizedString(@"Confirm closing sessions with running jobs", nil),
+                                    NSLocalizedString(@"Show running process in window title", nil),
+                                    NSLocalizedString(@"Close terminal session when process exits", nil) };
       for (i = 0; i < 3; i++)
         {
           NSButton *button = AUTORELEASE ([[NSButton alloc]
@@ -428,7 +428,7 @@ label (NSView *view, NSString *text, NSRect frame)
       top += TPGroupGap;
 
       /* Font, colours, cursor and history. */
-      label (view, @"Fixed-pitch font (6–72 pt)",
+      label (view, NSLocalizedString(@"Fixed-pitch font (6–72 pt)", nil),
              tp_rect (right, top, TPLabelWidth - TPLabelGap, TPFieldHeight));
       _fontButton = AUTORELEASE ([[TerminalFontButton alloc]
           initWithFrame:tp_rect (control, top + 1,
@@ -438,7 +438,7 @@ label (NSView *view, NSString *text, NSRect frame)
       [_fontButton setAction:@selector (chooseFont:)];
       [view addSubview:_fontButton];
       top += TPFieldHeight + TPStackGap;
-      NSString *names[] = { @"Foreground", @"Background", @"Cursor color" };
+      NSString *names[] = { NSLocalizedString(@"Foreground", nil), NSLocalizedString(@"Background", nil), NSLocalizedString(@"Cursor color", nil) };
       NSColorWell **wells[] = { &_foreground, &_background, &_cursor };
       for (i = 0; i < 3; i++)
         {
@@ -452,22 +452,22 @@ label (NSView *view, NSString *text, NSRect frame)
           [view addSubview:*wells[i]];
           top += TPWellHeight + TPStackGap;
         }
-      label (view, @"Cursor shape",
+      label (view, NSLocalizedString(@"Cursor shape", nil),
              tp_rect (right, top, TPLabelWidth - TPLabelGap, TPFieldHeight));
       _shape = AUTORELEASE ([[NSPopUpButton alloc]
           initWithFrame:tp_rect (control, top, TPSettingsWidth - TPLabelWidth,
                                  TPFieldHeight)]);
       [_shape
-          addItemsWithTitles:[NSArray arrayWithObjects:@"Program controlled",
-                                                       @"Filled block",
-                                                       @"Outline block",
-                                                       @"Vertical line",
-                                                       @"Underline", nil]];
+          addItemsWithTitles:[NSArray arrayWithObjects:NSLocalizedString(@"Program controlled", nil),
+                                                       NSLocalizedString(@"Filled block", nil),
+                                                       NSLocalizedString(@"Outline block", nil),
+                                                       NSLocalizedString(@"Vertical line", nil),
+                                                       NSLocalizedString(@"Underline", nil), nil]];
       [_shape setTarget:self];
       [_shape setAction:@selector (changeSettings:)];
       [view addSubview:_shape];
       top += TPFieldHeight + TPStackGap;
-      label (view, @"History lines (0–50,000)",
+      label (view, NSLocalizedString(@"History lines (0–50,000)", nil),
              tp_rect (right, top, TPLabelWidth - TPLabelGap, TPFieldHeight));
       _history = AUTORELEASE ([[NSTextField alloc]
           initWithFrame:tp_rect (control, top, 120, TPFieldHeight)]);
@@ -480,8 +480,8 @@ label (NSView *view, NSString *text, NSRect frame)
           initWithFrame:tp_rect (right, top, TPLabelWidth, TPCheckHeight)]);
       _blink = AUTORELEASE ([[NSButton alloc]
           initWithFrame:tp_rect (right + 210, top, 220, TPCheckHeight)]);
-      [_bell setTitle:@"Audible bell"];
-      [_blink setTitle:@"Blink active cursor"];
+      [_bell setTitle:NSLocalizedString(@"Audible bell", nil)];
+      [_blink setTitle:NSLocalizedString(@"Blink active cursor", nil)];
       NSArray *checks = [NSArray arrayWithObjects:_bell, _blink, nil];
       for (i = 0; i < 2; i++)
         {
@@ -494,15 +494,15 @@ label (NSView *view, NSString *text, NSRect frame)
       top += TPCheckHeight + TPGroupGap;
 
       /* New window size. */
-      label (view, @"New window size (characters)",
+      label (view, NSLocalizedString(@"New window size (characters)", nil),
              tp_rect (right, top, 300, TPFieldHeight));
       top += TPFieldHeight + TPLabelGap;
-      label (view, @"Columns (2–1,000)",
+      label (view, NSLocalizedString(@"Columns (2–1,000)", nil),
              tp_rect (right, top, TPLabelWidth - TPLabelGap, TPFieldHeight));
       _columns = AUTORELEASE ([[NSTextField alloc]
           initWithFrame:tp_rect (control, top, 120, TPFieldHeight)]);
       top += TPFieldHeight + TPStackGap;
-      label (view, @"Rows (2–1,000)",
+      label (view, NSLocalizedString(@"Rows (2–1,000)", nil),
              tp_rect (right, top, TPLabelWidth - TPLabelGap, TPFieldHeight));
       _rows = AUTORELEASE ([[NSTextField alloc]
           initWithFrame:tp_rect (control, top, 120, TPFieldHeight)]);
@@ -521,14 +521,14 @@ label (NSView *view, NSString *text, NSRect frame)
       NSButton *reset = AUTORELEASE ([[NSButton alloc]
           initWithFrame:NSMakeRect (TPWidth - TPMargin - 170, TPBottomMargin,
                                     170, TPButtonHeight)]);
-      [reset setTitle:@"Restore Defaults"];
+      [reset setTitle:NSLocalizedString(@"Restore Defaults", nil)];
       [reset setTarget:self];
       [reset setAction:@selector (restoreDefaults:)];
       [view addSubview:reset];
 
       /* Profiles. */
       top = TPTopMargin;
-      label (view, @"Profiles",
+      label (view, NSLocalizedString(@"Profiles", nil),
              tp_rect (left, top, TPProfileWidth, TPFieldHeight));
       top += TPFieldHeight + TPLabelGap;
       _profiles = AUTORELEASE ([[NSPopUpButton alloc]
@@ -540,13 +540,13 @@ label (NSView *view, NSString *text, NSRect frame)
       _profileName = AUTORELEASE ([[NSTextField alloc]
           initWithFrame:tp_rect (left, top, TPProfileWidth, TPFieldHeight)]);
       [_profileName
-          setToolTip:@"Enter a unique name, then choose Save Copy or Rename."];
+          setToolTip:NSLocalizedString(@"Enter a unique name, then choose Save Copy or Rename.", nil)];
       [view addSubview:_profileName];
       top += TPFieldHeight + TPStackGap;
       NSArray *titles =
-          [NSArray arrayWithObjects:@"Save Copy…", @"Rename", @"Delete…",
-                                    @"Use as Default", @"Open New Terminal",
-                                    @"Apply to Current Terminal", nil];
+          [NSArray arrayWithObjects:NSLocalizedString(@"Save Copy…", nil), NSLocalizedString(@"Rename", nil), NSLocalizedString(@"Delete…", nil),
+                                    NSLocalizedString(@"Use as Default", nil), NSLocalizedString(@"Open New Terminal", nil),
+                                    NSLocalizedString(@"Apply to Current Terminal", nil), nil];
       SEL actions[] = {
         @selector (saveProfileCopy:),        @selector (renameProfile:),
         @selector (deleteProfile:),          @selector (makeDefaultProfile:),
@@ -572,7 +572,7 @@ label (NSView *view, NSString *text, NSRect frame)
       _profileStatus = label (view, @"",
                               tp_rect (left, top, TPProfileWidth, 50));
       top += 50 + TPStackGap;
-      label (view, @"Enter a name above to Save Copy. Edits save automatically.",
+      label (view, NSLocalizedString(@"Enter a name above to Save Copy. Edits save automatically.", nil),
              tp_rect (left, top, TPProfileWidth, 55));
     }
   [self refreshPreferences];
@@ -588,9 +588,9 @@ label (NSView *view, NSString *text, NSRect frame)
 
 - (void)profileNameError
 {
-  NSRunAlertPanel (@"Profile Name",
-                   @"Enter a unique name (1–80 characters) in the name field, "
-                   @"without leading or trailing spaces.",
+  NSRunAlertPanel (NSLocalizedString(@"Profile Name", nil),
+                   NSLocalizedString(@"Enter a unique name (1–80 characters) in the name field, "
+                   @"without leading or trailing spaces.", nil),
                    @"OK", nil, nil);
 }
 
@@ -623,9 +623,9 @@ label (NSView *view, NSString *text, NSRect frame)
   if ([name isEqual:@"Default"])
     return;
   if (NSRunAlertPanel (
-          @"Delete Profile",
-          @"Delete “%@”? Terminals using it will switch to Default.", @"Cancel",
-          @"Delete", nil, name)
+          NSLocalizedString(@"Delete Profile", nil),
+          NSLocalizedString(@"Delete “%@”? Terminals using it will switch to Default.", nil), NSLocalizedString(@"Cancel", nil),
+          NSLocalizedString(@"Delete", nil), nil, name)
       != NSAlertAlternateReturn)
     return;
   [TerminalPreferences deleteSelectedProfile];
