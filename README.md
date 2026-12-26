@@ -24,6 +24,11 @@ Existing settings are preserved in the built-in Default profile.
 Closing a session or quitting warns about active jobs. Profiles can disable
 this confirmation or the running-process name shown beside the directory in
 window titles. Both options default to enabled.
+With an input method (an `NSInputManager` such as one for Japanese), keys go
+through it first: text being composed is drawn at the cursor, underlined, and
+the shell gets it only when it is committed. Keys the input method passes on,
+and Control keys other than Control-Space, reach the shell as without one.
+A click commits what was composed.
 During resizing, a centered tooltip shows the current columns and rows until
 the drag ends. On GNUstep/X11, this uses X11 mouse state (enabled when the
 X11development package is available at build time).
