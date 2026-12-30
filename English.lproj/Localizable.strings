@@ -1,0 +1,215 @@
+/* AppController.m:113, AppController.m:142, TerminalView.m:2097 */
+"Terminal" = "Terminal";
+
+/* AppController.m:114 */
+"About Terminal" = "About Terminal";
+
+/* AppController.m:116 */
+"Preferences…" = "Preferences…";
+
+/* AppController.m:117, AppController.m:118, AppController.m:119 */
+"Session" = "Session";
+
+/* AppController.m:120 */
+"New Terminal" = "New Terminal";
+
+/* AppController.m:121 */
+"New Terminal in Directory…" = "New Terminal in Directory…";
+
+/* AppController.m:123, AppController.m:230 */
+"Close Terminal" = "Close Terminal";
+
+/* AppController.m:125 */
+"Restart Shell" = "Restart Shell";
+
+/* AppController.m:126, AppController.m:254 */
+"Close Session" = "Close Session";
+
+/* AppController.m:127, AppController.m:128, AppController.m:129 */
+"Edit" = "Edit";
+
+/* AppController.m:130, TerminalView.m:2098 */
+"Copy" = "Copy";
+
+/* AppController.m:131, TerminalView.m:2098 */
+"Paste" = "Paste";
+
+/* AppController.m:132, TerminalView.m:2098 */
+"Select All" = "Select All";
+
+/* AppController.m:133, AppController.m:134, AppController.m:135 */
+"Window" = "Window";
+
+/* AppController.m:136 */
+"Minimize" = "Minimize";
+
+/* AppController.m:138 */
+"Hide Terminal" = "Hide Terminal";
+
+/* AppController.m:139, AppController.m:266 */
+"Quit" = "Quit";
+
+/* AppController.m:175, TerminalView.m:1278 */
+"Terminal — %@" = "Terminal — %@";
+
+/* AppController.m:231 */
+"Open Terminal" = "Open Terminal";
+
+/* AppController.m:241 */
+"Choose Working Directory" = "Choose Working Directory";
+
+/* AppController.m:251 */
+"Close terminal session?" = "Close terminal session?";
+
+/* AppController.m:252 */
+"Processes are still running in this terminal. Closing the session will terminate them." = "Processes are still running in this terminal. Closing the session will terminate them.";
+
+/* AppController.m:254, AppController.m:266, AppController.m:627 */
+"Cancel" = "Cancel";
+
+/* AppController.m:263 */
+"Quit Terminal?" = "Quit Terminal?";
+
+/* AppController.m:264 */
+"Processes are still running in a terminal. Quitting will terminate all sessions." = "Processes are still running in a terminal. Quitting will terminate all sessions.";
+
+/* AppController.m:306 */
+"New windows use: %@" = "New windows use: %@";
+
+/* AppController.m:310 */
+"%@ %.0f pt…" = "%@ %.0f pt…";
+
+/* AppController.m:326 */
+"Sample interval: %.0f seconds" = "Sample interval: %.0f seconds";
+
+/* AppController.m:349 */
+"Terminal Preferences" = "Terminal Preferences";
+
+/* AppController.m:363 */
+"Enable transparency" = "Enable transparency";
+
+/* AppController.m:367 */
+"Turn off to stop all background sampling; the amount is preserved." = "Turn off to stop all background sampling; the amount is preserved.";
+
+/* AppController.m:372 */
+"Sample only when window moves" = "Sample only when window moves";
+
+/* AppController.m:378 */
+"Background transparency" = "Background transparency";
+
+/* AppController.m:389 */
+"Left: solid background. Right: sampled background with opaque text." = "Left: solid background. Right: sampled background with opaque text.";
+
+/* AppController.m:405 */
+"Seconds between background samples: 1–10 (default 5)." = "Seconds between background samples: 1–10 (default 5).";
+
+/* AppController.m:412 */
+"Confirm closing sessions with running jobs" = "Confirm closing sessions with running jobs";
+
+/* AppController.m:413 */
+"Show running process in window title" = "Show running process in window title";
+
+/* AppController.m:414 */
+"Close terminal session when process exits" = "Close terminal session when process exits";
+
+/* AppController.m:431 */
+"Fixed-pitch font (6–72 pt)" = "Fixed-pitch font (6–72 pt)";
+
+/* AppController.m:441 */
+"Foreground" = "Foreground";
+
+/* AppController.m:441 */
+"Background" = "Background";
+
+/* AppController.m:441 */
+"Cursor color" = "Cursor color";
+
+/* AppController.m:455 */
+"Cursor shape" = "Cursor shape";
+
+/* AppController.m:461 */
+"Program controlled" = "Program controlled";
+
+/* AppController.m:462 */
+"Filled block" = "Filled block";
+
+/* AppController.m:463 */
+"Outline block" = "Outline block";
+
+/* AppController.m:464 */
+"Vertical line" = "Vertical line";
+
+/* AppController.m:465 */
+"Underline" = "Underline";
+
+/* AppController.m:470 */
+"History lines (0–50,000)" = "History lines (0–50,000)";
+
+/* AppController.m:483 */
+"Audible bell" = "Audible bell";
+
+/* AppController.m:484 */
+"Blink active cursor" = "Blink active cursor";
+
+/* AppController.m:497 */
+"New window size (characters)" = "New window size (characters)";
+
+/* AppController.m:500 */
+"Columns (2–1,000)" = "Columns (2–1,000)";
+
+/* AppController.m:505 */
+"Rows (2–1,000)" = "Rows (2–1,000)";
+
+/* AppController.m:524 */
+"Restore Defaults" = "Restore Defaults";
+
+/* AppController.m:531 */
+"Profiles" = "Profiles";
+
+/* AppController.m:543 */
+"Enter a unique name, then choose Save Copy or Rename." = "Enter a unique name, then choose Save Copy or Rename.";
+
+/* AppController.m:547 */
+"Save Copy…" = "Save Copy…";
+
+/* AppController.m:547 */
+"Rename" = "Rename";
+
+/* AppController.m:547 */
+"Delete…" = "Delete…";
+
+/* AppController.m:548 */
+"Use as Default" = "Use as Default";
+
+/* AppController.m:548 */
+"Open New Terminal" = "Open New Terminal";
+
+/* AppController.m:549 */
+"Apply to Current Terminal" = "Apply to Current Terminal";
+
+/* AppController.m:575 */
+"Enter a name above to Save Copy. Edits save automatically." = "Enter a name above to Save Copy. Edits save automatically.";
+
+/* AppController.m:591 */
+"Profile Name" = "Profile Name";
+
+/* AppController.m:592 */
+"Enter a unique name (1–80 characters) in the name field, without leading or trailing spaces." = "Enter a unique name (1–80 characters) in the name field, without leading or trailing spaces.";
+
+/* AppController.m:626 */
+"Delete Profile" = "Delete Profile";
+
+/* AppController.m:627 */
+"Delete “%@”? Terminals using it will switch to Default." = "Delete “%@”? Terminals using it will switch to Default.";
+
+/* AppController.m:628 */
+"Delete" = "Delete";
+
+/* TerminalView.m:1277 */
+"Terminal — %@ — %@" = "Terminal — %@ — %@";
+
+/* TerminalView.m:1399 */
+"\r\n[Shell exited. Press Return to start a new shell.]\r\n" = "\r\n[Shell exited. Press Return to start a new shell.]\r\n";
+
+/* TerminalView.m:2099 */
+"Restart Terminal" = "Restart Terminal";

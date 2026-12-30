@@ -1,0 +1,215 @@
+/* AppController.m:113, AppController.m:142, TerminalView.m:2097 */
+"Terminal" = "Terminal";
+
+/* AppController.m:114 */
+"About Terminal" = "Terminal について";
+
+/* AppController.m:116 */
+"Preferences…" = "環境設定...";
+
+/* AppController.m:117, AppController.m:118, AppController.m:119 */
+"Session" = "セッション";
+
+/* AppController.m:120 */
+"New Terminal" = "新規 Terminal";
+
+/* AppController.m:121 */
+"New Terminal in Directory…" = "ディレクトリを指定して新規 Terminal...";
+
+/* AppController.m:123, AppController.m:230 */
+"Close Terminal" = "Terminal を閉じる";
+
+/* AppController.m:125 */
+"Restart Shell" = "シェルを再起動";
+
+/* AppController.m:126, AppController.m:254 */
+"Close Session" = "セッションを閉じる";
+
+/* AppController.m:127, AppController.m:128, AppController.m:129 */
+"Edit" = "編集";
+
+/* AppController.m:130, TerminalView.m:2098 */
+"Copy" = "コピー";
+
+/* AppController.m:131, TerminalView.m:2098 */
+"Paste" = "ペースト";
+
+/* AppController.m:132, TerminalView.m:2098 */
+"Select All" = "すべてを選択";
+
+/* AppController.m:133, AppController.m:134, AppController.m:135 */
+"Window" = "ウインドウ";
+
+/* AppController.m:136 */
+"Minimize" = "最小化";
+
+/* AppController.m:138 */
+"Hide Terminal" = "Terminal を隠す";
+
+/* AppController.m:139, AppController.m:266 */
+"Quit" = "終了";
+
+/* AppController.m:175, TerminalView.m:1278 */
+"Terminal — %@" = "Terminal — %@";
+
+/* AppController.m:231 */
+"Open Terminal" = "Terminal を開く";
+
+/* AppController.m:241 */
+"Choose Working Directory" = "作業ディレクトリを選択";
+
+/* AppController.m:251 */
+"Close terminal session?" = "端末のセッションを閉じますか?";
+
+/* AppController.m:252 */
+"Processes are still running in this terminal. Closing the session will terminate them." = "この端末ではまだプロセスが動いています。セッションを閉じると終了します。";
+
+/* AppController.m:254, AppController.m:266, AppController.m:627 */
+"Cancel" = "キャンセル";
+
+/* AppController.m:263 */
+"Quit Terminal?" = "Terminal を終了しますか?";
+
+/* AppController.m:264 */
+"Processes are still running in a terminal. Quitting will terminate all sessions." = "端末でまだプロセスが動いています。終了するとすべてのセッションが終了します。";
+
+/* AppController.m:306 */
+"New windows use: %@" = "新規ウインドウのプロファイル: %@";
+
+/* AppController.m:310 */
+"%@ %.0f pt…" = "%1$@ %2$.0f pt...";
+
+/* AppController.m:326 */
+"Sample interval: %.0f seconds" = "取り込み間隔: %.0f 秒";
+
+/* AppController.m:349 */
+"Terminal Preferences" = "Terminal 環境設定";
+
+/* AppController.m:363 */
+"Enable transparency" = "透明にする";
+
+/* AppController.m:367 */
+"Turn off to stop all background sampling; the amount is preserved." = "オフにすると背景の取り込みをすべて止めます。透明度は保持されます。";
+
+/* AppController.m:372 */
+"Sample only when window moves" = "ウインドウが動いたときだけ取り込む";
+
+/* AppController.m:378 */
+"Background transparency" = "背景の透明度";
+
+/* AppController.m:389 */
+"Left: solid background. Right: sampled background with opaque text." = "左: 不透明な背景。右: 取り込んだ背景に不透明な文字。";
+
+/* AppController.m:405 */
+"Seconds between background samples: 1–10 (default 5)." = "背景を取り込む間隔 (秒): 1 〜 10 (デフォルト 5)。";
+
+/* AppController.m:412 */
+"Confirm closing sessions with running jobs" = "実行中のジョブがあるセッションを閉じるときに確認";
+
+/* AppController.m:413 */
+"Show running process in window title" = "実行中のプロセスをウインドウのタイトルに表示";
+
+/* AppController.m:414 */
+"Close terminal session when process exits" = "プロセスが終了したらセッションを閉じる";
+
+/* AppController.m:431 */
+"Fixed-pitch font (6–72 pt)" = "固定ピッチフォント";
+
+/* AppController.m:441 */
+"Foreground" = "前景";
+
+/* AppController.m:441 */
+"Background" = "背景";
+
+/* AppController.m:441 */
+"Cursor color" = "カーソルの色";
+
+/* AppController.m:455 */
+"Cursor shape" = "カーソルの形";
+
+/* AppController.m:461 */
+"Program controlled" = "プログラムに従う";
+
+/* AppController.m:462 */
+"Filled block" = "塗りつぶしのブロック";
+
+/* AppController.m:463 */
+"Outline block" = "枠だけのブロック";
+
+/* AppController.m:464 */
+"Vertical line" = "縦線";
+
+/* AppController.m:465 */
+"Underline" = "下線";
+
+/* AppController.m:470 */
+"History lines (0–50,000)" = "履歴の行数 (0 〜 50,000)";
+
+/* AppController.m:483 */
+"Audible bell" = "ベルを鳴らす";
+
+/* AppController.m:484 */
+"Blink active cursor" = "カーソルを点滅";
+
+/* AppController.m:497 */
+"New window size (characters)" = "新規ウインドウのサイズ (文字数)";
+
+/* AppController.m:500 */
+"Columns (2–1,000)" = "桁数 (2 〜 1,000)";
+
+/* AppController.m:505 */
+"Rows (2–1,000)" = "行数 (2 〜 1,000)";
+
+/* AppController.m:524 */
+"Restore Defaults" = "デフォルトに戻す";
+
+/* AppController.m:531 */
+"Profiles" = "プロファイル";
+
+/* AppController.m:543 */
+"Enter a unique name, then choose Save Copy or Rename." = "ほかと重ならない名前を入力して、「コピーを保存」か「名前変更」を選んでください。";
+
+/* AppController.m:547 */
+"Save Copy…" = "コピーを保存...";
+
+/* AppController.m:547 */
+"Rename" = "名前変更";
+
+/* AppController.m:547 */
+"Delete…" = "削除...";
+
+/* AppController.m:548 */
+"Use as Default" = "デフォルトにする";
+
+/* AppController.m:548 */
+"Open New Terminal" = "新規 Terminal を開く";
+
+/* AppController.m:549 */
+"Apply to Current Terminal" = "現在の Terminal に適用";
+
+/* AppController.m:575 */
+"Enter a name above to Save Copy. Edits save automatically." = "名前を入れて「コピーを保存」。変更は自動保存されます。";
+
+/* AppController.m:591 */
+"Profile Name" = "プロファイル名";
+
+/* AppController.m:592 */
+"Enter a unique name (1–80 characters) in the name field, without leading or trailing spaces." = "名前の欄に、ほかと重ならない名前 (1 〜 80 文字、前後に空白なし) を入力してください。";
+
+/* AppController.m:626 */
+"Delete Profile" = "プロファイルを削除";
+
+/* AppController.m:627 */
+"Delete “%@”? Terminals using it will switch to Default." = "「%@」を削除しますか? このプロファイルを使っている Terminal は Default に切り替わります。";
+
+/* AppController.m:628 */
+"Delete" = "削除";
+
+/* TerminalView.m:1277 */
+"Terminal — %@ — %@" = "Terminal — %1$@ — %2$@";
+
+/* TerminalView.m:1399 */
+"\r\n[Shell exited. Press Return to start a new shell.]\r\n" = "\r\n[シェルが終了しました。Return キーを押すと新しいシェルを開始します。]\r\n";
+
+/* TerminalView.m:2099 */
+"Restart Terminal" = "Terminal を再起動";

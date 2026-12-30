@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Terminal Help: the book Help shows for Terminal. The format is XLP;
+     see nextbsd/apps-help's README. Japanese translation, with the same
+     file names, ids and links as ../. -->
+<document>
+<header>
+  <title>Terminal ヘルプ</title>
+</header>
+
+<chapter id="terminal-windows" name="Terminal のウインドウ" src="windows.xlp" keywords="shell window session new directory command line シェル ウインドウ セッション 新規 ディレクトリ コマンドライン"/>
+<chapter id="scrolling-and-copying" name="スクロール、選択、コピー" src="scrolling.xlp" keywords="history scrollback select copy paste clipboard mouse 履歴 スクロール 選択 コピー ペースト クリップボード マウス"/>
+<chapter id="closing" name="セッションを閉じる、終了する" src="closing.xlp" keywords="close quit exit jobs running restart shell 閉じる 終了 ジョブ 実行中 再起動 シェル"/>
+<chapter id="preferences" name="環境設定とプロファイル" src="preferences.xlp" keywords="preferences profile font colour color cursor history bell size columns rows 環境設定 プロファイル フォント 色 カーソル 履歴 ベル サイズ 桁 行">
+  <section id="transparency" name="透けて見えるウインドウ" src="transparency.xlp" keywords="transparency transparent background wallpaper 透明 透明度 背景 壁紙"/>
+</chapter>
+<chapter id="compatibility" name="Terminal で表示できるもの" src="compatibility.xlp" keywords="vt100 vt220 xterm colours unicode vim less top limits 色 制限"/>
+</document>

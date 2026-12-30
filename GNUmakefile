@@ -3,6 +3,8 @@ GNUSTEP_MAKEFILES := $(shell gnustep-config --variable=GNUSTEP_MAKEFILES)
 endif
 include $(GNUSTEP_MAKEFILES)/common.make
 APP_NAME = Terminal
+Terminal_LANGUAGES = English Japanese
+Terminal_LOCALIZED_RESOURCE_FILES = Localizable.strings
 VERSION = 1.0
 Terminal_OBJC_FILES = main.m AppController.m TerminalView.m TerminalPreferences.m TerminalWallpaper.m Terminal/TerminalParser_VT100.m
 Terminal_C_FILES = TerminalProcess.c

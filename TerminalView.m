@@ -1274,8 +1274,8 @@ TerminalScrollerOnLeft (void)
 #endif
   NSString *process = _showProcess ? [self runningProcessName] : nil;
   NSString *title = [process length]
-      ? [NSString stringWithFormat:@"Terminal — %@ — %@", _directory, process]
-      : [NSString stringWithFormat:@"Terminal — %@", _directory];
+      ? [NSString stringWithFormat:NSLocalizedString(@"Terminal — %@ — %@", nil), _directory, process]
+      : [NSString stringWithFormat:NSLocalizedString(@"Terminal — %@", nil), _directory];
   if (![[[self window] title] isEqual:title])
     [[self window] setTitle:title];
 }
@@ -1396,7 +1396,7 @@ TerminalScrollerOnLeft (void)
       return;
     }
   [self consumeData:
-            [@"\r\n[Shell exited. Press Return to start a new shell.]\r\n"
+            [NSLocalizedString(@"\r\n[Shell exited. Press Return to start a new shell.]\r\n", nil)
                 dataUsingEncoding:NSUTF8StringEncoding]];
 }
 
@@ -2094,9 +2094,9 @@ TerminalScrollerOnLeft (void)
 
 - (NSMenu *)menuForEvent:(NSEvent *)event
 {
-  NSMenu *menu = AUTORELEASE ([[NSMenu alloc] initWithTitle:@"Terminal"]);
-  NSArray *titles = [NSArray arrayWithObjects:@"Copy", @"Paste", @"Select All",
-                                              @"Restart Terminal", nil];
+  NSMenu *menu = AUTORELEASE ([[NSMenu alloc] initWithTitle:NSLocalizedString(@"Terminal", nil)]);
+  NSArray *titles = [NSArray arrayWithObjects:NSLocalizedString(@"Copy", nil), NSLocalizedString(@"Paste", nil), NSLocalizedString(@"Select All", nil),
+                                              NSLocalizedString(@"Restart Terminal", nil), nil];
   SEL actions[] = { @selector (copy:), @selector (paste:),
                     @selector (selectAll:), @selector (restart:) };
   NSUInteger i;
