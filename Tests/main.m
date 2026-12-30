@@ -48,6 +48,7 @@
 #include <sys/wait.h>
 #include <sys/socket.h>
 #include <fcntl.h>
+#include <objc/runtime.h>
 
 static NSUInteger failures, checks;
 static void
@@ -71,6 +72,8 @@ test_assert (BOOL ok, NSString *message)
 - (NSPasteboard *)selectionPasteboard;
 - (void)advanceBlink;
 - (void)poll:(NSTimer *)timer;
+- (BOOL)hasMarkedText;
+- (NSRange)markedRange;
 
 @end
 
@@ -1305,6 +1308,165 @@ key_event (unichar key, NSUInteger modifiers)
                            keyCode:0];
 }
 
+/* A small input method for the tests, shaped like a real one (such as
+   NBInputMethod for Japanese): Control-Space turns it on; while on, a
+   letter is composed as marked text (upper-cased, the last letter in the
+   selected segment's thick underline), Return commits it, Escape drops
+   it, BackSpace takes a letter off. Other keys, and every key while off,
+   go through NSInputManager as usual. */
+@interface TerminalTestInputManager : NSInputManager
+{
+@public
+  BOOL on;
+  NSMutableString *composing;
+}
+@end
+
+@implementation TerminalTestInputManager
+
+- (void)showComposing:(id)client
+{
+  NSMutableAttributedString *marked =
+      AUTORELEASE ([[NSMutableAttributedString alloc] initWithString:composing]);
+  NSUInteger n = [composing length];
+  if (n)
+    {
+      [marked addAttribute:NSUnderlineStyleAttributeName
+                     value:[NSNumber numberWithInt:NSUnderlineStyleSingle]
+                     range:NSMakeRange (0, n)];
+      [marked addAttribute:NSUnderlineStyleAttributeName
+                     value:[NSNumber numberWithInt:NSUnderlineStyleThick]
+                     range:NSMakeRange (n - 1, 1)];
+    }
+  [client setMarkedText:marked selectedRange:NSMakeRange (n, 0)];
+}
+
+- (void)handleKeyboardEvents:(NSArray *)events client:(id)client
+{
+  NSEvent *event;
+  NSEnumerator *e = [events objectEnumerator];
+  while ((event = [e nextObject]))
+    {
+      NSString *plain = [event charactersIgnoringModifiers];
+      unichar c = [plain length] ? [plain characterAtIndex:0] : 0;
+      BOOL control = ([event modifierFlags] & NSControlKeyMask) != 0;
+      if (!composing)
+        composing = [[NSMutableString alloc] init];
+      if (control && c == ' ')
+        {
+          on = !on;
+          continue;
+        }
+      if (on && !control && c >= 'a' && c <= 'z')
+        {
+          [composing appendString:[plain uppercaseString]];
+          [self showComposing:client];
+          continue;
+        }
+      if (on && [composing length] && (c == '\r' || c == 033 || c == 0x7f))
+        {
+          if (c == '\r')
+            [client insertText:AUTORELEASE ([composing copy])];
+          else
+            {
+              if (c == 033)
+                [composing setString:@""];
+              else
+                [composing deleteCharactersInRange:NSMakeRange ([composing length] - 1, 1)];
+              [self showComposing:client];
+            }
+          if (c != 0x7f || ![composing length])
+            [composing setString:@""];
+          continue;
+        }
+      [super handleKeyboardEvents:[NSArray arrayWithObject:event] client:client];
+    }
+}
+
+- (void)markedTextAbandoned:(id)client
+{
+  [composing setString:@""];
+}
+
+@end
+
+static TerminalTestInputManager *test_input_manager;
+
+static NSInputManager *
+test_current_input_manager (id self, SEL _cmd)
+{
+  return test_input_manager;
+}
+
+/* Keys go through an input method when one is in use: what it composes is
+   shown at the cursor and sent only when committed, while keys it passes
+   on (and Control keys) reach the shell exactly as without it. */
+static void
+test_input_method (void)
+{
+  Method m = class_getClassMethod ([NSInputManager class],
+                                   @selector (currentInputManager));
+  IMP saved = method_setImplementation (m, (IMP)test_current_input_manager);
+  test_input_manager = [[TerminalTestInputManager alloc] init];
+  TerminalTestView *view =
+      [[TerminalTestView alloc] initWithFrame:NSMakeRect (0, 0, 500, 200)];
+  NSData *(^sent) (void) = ^NSData * (void) { return [view takeOutput]; };
+  NSData *(^bytes) (NSString *) = ^NSData * (NSString *s) {
+    return [s dataUsingEncoding:NSUTF8StringEncoding];
+  };
+
+  [view keyDown:key_event ('l', 0)];
+  [view keyDown:key_event ('s', 0)];
+  [view keyDown:key_event ('\r', 0)];
+  test_assert ([sent () isEqual:bytes (@"ls\r")],
+               @"Input method: keys it passes on reach the shell as typed");
+  [view keyDown:key_event (NSUpArrowFunctionKey, 0)];
+  test_assert ([sent () isEqual:bytes (@"\033[A")],
+               @"Input method: an arrow it passes on keeps its escape sequence");
+  [view keyDown:key_event ('c', NSControlKeyMask)];
+  test_assert ([sent () isEqual:bytes (@"\003")],
+               @"Input method: Control-C goes straight to the shell");
+
+  [view keyDown:key_event (' ', NSControlKeyMask)];
+  test_assert ([sent () length] == 0 && test_input_manager->on,
+               @"Input method: Control-Space is the input method's, not the shell's");
+  [view keyDown:key_event ('a', 0)];
+  [view keyDown:key_event ('b', 0)];
+  test_assert ([sent () length] == 0 && [view hasMarkedText]
+                   && NSEqualRanges ([view markedRange], NSMakeRange (0, 2)),
+               @"Input method: composed text is not sent");
+  [view keyDown:key_event ('\r', 0)];
+  test_assert ([sent () isEqual:bytes (@"AB")] && ![view hasMarkedText],
+               @"Input method: Return commits the composition, without a newline");
+  [view keyDown:key_event ('\r', 0)];
+  test_assert ([sent () isEqual:bytes (@"\r")],
+               @"Input method: Return with nothing composed reaches the shell");
+  [view keyDown:key_event ('x', 0)];
+  [view keyDown:key_event (033, 0)];
+  test_assert ([sent () length] == 0 && ![view hasMarkedText],
+               @"Input method: Escape while composing is the input method's");
+  [view keyDown:key_event (0x7f, 0)];
+  test_assert ([sent () isEqual:bytes (@"\177")],
+               @"Input method: BackSpace with nothing composed reaches the shell");
+  [view keyDown:key_event ('y', 0)];
+  NSEvent *click = [NSEvent mouseEventWithType:NSLeftMouseDown
+                                      location:NSMakePoint ([NSScroller scrollerWidth] + 3, 3)
+                                 modifierFlags:0
+                                     timestamp:0
+                                  windowNumber:0
+                                       context:nil
+                                   eventNumber:0
+                                    clickCount:1
+                                      pressure:1];
+  [view mouseDown:click];
+  test_assert ([sent () isEqual:bytes (@"Y")] && ![view hasMarkedText],
+               @"Input method: a click commits what was composed");
+
+  RELEASE (view);
+  DESTROY (test_input_manager);
+  method_setImplementation (m, saved);
+}
+
 static void
 test_input_and_history (void)
 {
@@ -2111,6 +2273,7 @@ main (int argc, const char **argv)
   test_terminal (directory);
   test_initial_size_and_programs (directory);
   test_input_and_history ();
+  test_input_method ();
   test_preferences_and_rendering (directory);
   test_profiles (directory);
   test_close_on_exit (directory);
