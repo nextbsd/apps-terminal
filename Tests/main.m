@@ -1309,7 +1309,8 @@ key_event (unichar key, NSUInteger modifiers)
 }
 
 /* A small input method for the tests, shaped like a real one (such as
-   NBInputMethod for Japanese): Control-Space turns it on; while on, a
+   NBInputMethod for Japanese): Control-Space, or key 100 (Henkan, which
+   types nothing), turns it on; while on, a
    letter is composed as marked text (upper-cased, the last letter in the
    selected segment's thick underline), Return commits it, Escape drops
    it, BackSpace takes a letter off. Other keys, and every key while off,
@@ -1352,6 +1353,11 @@ key_event (unichar key, NSUInteger modifiers)
       BOOL control = ([event modifierFlags] & NSControlKeyMask) != 0;
       if (!composing)
         composing = [[NSMutableString alloc] init];
+      if (![[event characters] length] && [event keyCode] == 100)
+        {
+          on = !on;
+          continue;
+        }
       if (control && c == ' ')
         {
           on = !on;
@@ -1461,6 +1467,21 @@ test_input_method (void)
   [view mouseDown:click];
   test_assert ([sent () isEqual:bytes (@"Y")] && ![view hasMarkedText],
                @"Input method: a click commits what was composed");
+
+  BOOL was = test_input_manager->on;
+  for (unsigned short code = 100; code <= 101; code++)
+    [view keyDown:[NSEvent keyEventWithType:NSKeyDown
+                                   location:NSZeroPoint
+                              modifierFlags:0
+                                  timestamp:0
+                               windowNumber:0
+                                    context:nil
+                                 characters:@""
+                charactersIgnoringModifiers:@""
+                                  isARepeat:NO
+                                    keyCode:code]];
+  test_assert (test_input_manager->on != was && [sent () length] == 0,
+               @"Input method: gets keys that type nothing, which send nothing");
 
   RELEASE (view);
   DESTROY (test_input_manager);
