@@ -1837,7 +1837,12 @@ TerminalScrollerOnLeft (void)
 {
   NSString *characters = [event characters];
   if (![characters length])
-    return;
+    {
+      /* A key that types nothing sends nothing, but an input method may
+         use it: a Japanese keyboard's keys switch or convert. */
+      [self composeKey:event];
+      return;
+    }
   unichar c = [characters characterAtIndex:0];
   if (_ended && (c == '\r' || c == '\n'))
     {
