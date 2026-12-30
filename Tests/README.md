@@ -50,6 +50,8 @@ The suite covers:
   fairness regression, not a terminal throughput benchmark.
 - Actual Fonts-panel `modifyFontViaPanel:` responder dispatch and Color-panel
   activation/actions. Live font changes preserve shell PID and update PTY size.
+- Glyphs drawn without text layout match the same text drawn by it, pixel for
+  pixel, in up to eight fixed-pitch fonts at whole and fractional sizes.
 - Pixel checks for all five cursor choices, contrasting text under a filled
   block, default foreground/background colors, and preserved explicit ANSI red.
 - New windows use an 80 by 25 grid and place the history scroller on the left.
