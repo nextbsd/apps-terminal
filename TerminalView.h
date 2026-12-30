@@ -31,7 +31,9 @@
   NSUInteger _pendingInputOffset;
   BOOL _collectingDamage;
   NSRect _pendingDamage;
+  NSFont *_plainFont, *_plainBoldFont;
   NSMutableData *_plainGlyphs, *_plainBoldGlyphs;
+  CGFloat _plainScale;
   NSString *_directory;
   NSString *_shellPath;
   NSString *_profileName;

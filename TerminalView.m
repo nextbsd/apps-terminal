@@ -126,11 +126,22 @@ terminal_cell_string (const TerminalGlyph *cell)
   return count ? [NSString stringWithCharacters:text length:count] : @" ";
 }
 
+/* Where text layout puts the baseline of a line, from the top of the line
+ * (GSHorizontalTypesetter): a font's line gap goes above the ascender. */
+static CGFloat
+terminal_baseline (NSFont *font)
+{
+  return MAX ([font defaultLineHeightForFont],
+              [font ascender] - [font descender]) + [font descender];
+}
+
 /* A character the font can draw inside one cell needs no text layout. The
- * answer is kept per font and character: 0 unknown, 1 yes, 2 no. */
+ * answer is kept per font and character: 0 unknown, 1 yes, 2 no. Nothing
+ * clips these glyphs to their cells, and a baseline between two pixels may be
+ * moved to one of them, so such a font needs half a pixel to spare. */
 static BOOL
 terminal_plain_glyph (NSFont *font, unichar c, CGFloat width, CGFloat height,
-                      NSMutableData *known)
+                      CGFloat scale, NSMutableData *known)
 {
   if (c < 0x21 || c == 0x7f || (c >= 0xd800 && c < 0xe000))
     return NO;
@@ -142,6 +153,9 @@ terminal_plain_glyph (NSFont *font, unichar c, CGFloat width, CGFloat height,
         {
           NSRect box = [font boundingRectForGlyph:c];
           CGFloat top = NSMaxY (box), bottom = NSMinY (box);
+          CGFloat baseline = terminal_baseline (font);
+          CGFloat slack
+              = baseline * scale == rint (baseline * scale) ? 0 : 0.5 / scale;
           /* The cairo backend measures y downwards; "M" tells which way. */
           if (NSMidY ([font boundingRectForGlyph:'M']) < 0)
             {
@@ -149,7 +163,8 @@ terminal_plain_glyph (NSFont *font, unichar c, CGFloat width, CGFloat height,
               bottom = -NSMaxY (box);
             }
           if (NSMinX (box) >= 0 && NSMaxX (box) <= width
-              && top <= [font ascender] && bottom >= [font ascender] - height)
+              && top + slack <= baseline
+              && bottom - slack >= baseline - height)
             *state = 1;
         }
     }
@@ -260,6 +275,8 @@ terminal_run_loop_modes (void)
     RELEASE (_terminal);
   RELEASE (_font);
   RELEASE (_boldFont);
+  RELEASE (_plainFont);
+  RELEASE (_plainBoldFont);
   RELEASE (_plainGlyphs);
   RELEASE (_plainBoldGlyphs);
   RELEASE (_history);
@@ -323,8 +340,8 @@ terminal_run_loop_modes (void)
   NSFont *bold = [[NSFontManager sharedFontManager] convertFont:_font
                                                     toHaveTrait:NSBoldFontMask];
   ASSIGN (_boldFont, bold ? bold : _font);
-  ASSIGN (_plainGlyphs, [NSMutableData dataWithLength:0x10000]);
-  ASSIGN (_plainBoldGlyphs, [NSMutableData dataWithLength:0x10000]);
+  /* The next -drawRect: chooses these again. */
+  DESTROY (_plainFont);
   _cellWidth = ceil (
       [@"M" sizeWithAttributes:[NSDictionary
                                    dictionaryWithObject:_font
@@ -1675,6 +1692,32 @@ TerminalScrollerOnLeft (void)
   return YES;
 }
 
+/* The fonts for glyphs shown without text layout: the ones layout would
+ * draw with, which are the screen fonts (whole sizes) unless the view's
+ * coordinates are scaled. */
+- (void)preparePlainGlyphs:(NSGraphicsContext *)context
+{
+  NSAffineTransformStruct m = [GSCurrentCTM (context) transformStruct];
+  BOOL screen = m.m11 == 1 && m.m12 == 0 && m.m21 == 0 && fabs (m.m22) == 1;
+  CGFloat scale = MAX (fabs (m.m11), fabs (m.m12));
+  if (scale <= 0)
+    scale = 1;
+  NSFont *font = screen ? [_font screenFont] : _font,
+         *bold = screen ? [_boldFont screenFont] : _boldFont;
+  if (!font)
+    font = _font;
+  if (!bold)
+    bold = _boldFont;
+  if (_plainFont && font == _plainFont && bold == _plainBoldFont
+      && scale == _plainScale)
+    return;
+  ASSIGN (_plainFont, font);
+  ASSIGN (_plainBoldFont, bold);
+  ASSIGN (_plainGlyphs, [NSMutableData dataWithLength:0x10000]);
+  ASSIGN (_plainBoldGlyphs, [NSMutableData dataWithLength:0x10000]);
+  _plainScale = scale;
+}
+
 - (void)drawRect:(NSRect)dirty
 {
   BOOL wallpaperDrawn;
@@ -1699,6 +1742,9 @@ TerminalScrollerOnLeft (void)
   NSGraphicsContext *context = [NSGraphicsContext currentContext];
   NSFont *setFont = nil;
   NSColor *setColor = nil;
+  [self preparePlainGlyphs:context];
+  CGFloat plainBaseline = terminal_baseline (_plainFont),
+          plainBoldBaseline = terminal_baseline (_plainBoldFont);
   /* Paint backgrounds before glyphs so a wide glyph is not erased by its
    trailing cell. Clip each glyph to its terminal cell(s), not its font
    * advance. */
@@ -1771,19 +1817,22 @@ TerminalScrollerOnLeft (void)
               }
             /* Text layout for every cell made a full-screen program such as
              * top cost over 100 ms a refresh. Show plain glyphs directly. */
-            if ((font == _font || font == _boldFont) && cell.width == 1
+            BOOL regular = font == _font;
+            NSFont *plain = regular ? _plainFont : _plainBoldFont;
+            if ((regular || font == _boldFont) && cell.width == 1
                 && cell.chars[0] <= 0xffff && !cell.chars[1]
                 && !(cell.attributes & (TerminalUnderline | TerminalStrike))
-                && terminal_plain_glyph (font, cell.chars[0], _cellWidth,
-                                         _cellHeight, font == _font
-                                             ? _plainGlyphs : _plainBoldGlyphs))
+                && terminal_plain_glyph (plain, cell.chars[0], _cellWidth,
+                                         _cellHeight, _plainScale,
+                                         regular ? _plainGlyphs
+                                                 : _plainBoldGlyphs))
               {
                 NSGlyph glyph = cell.chars[0];
                 NSSize advance = NSMakeSize (_cellWidth, 0);
-                if (setFont != font)
+                if (setFont != plain)
                   {
-                    [font set];
-                    setFont = font;
+                    [plain set];
+                    setFont = plain;
                   }
                 if (setColor != fg)
                   {
@@ -1791,7 +1840,8 @@ TerminalScrollerOnLeft (void)
                     setColor = fg;
                   }
                 DPSmoveto (context, rect.origin.x,
-                           rect.origin.y + [font ascender]);
+                           rect.origin.y + (regular ? plainBaseline
+                                                    : plainBoldBaseline));
                 GSShowGlyphsWithAdvances (context, &glyph, &advance, 1);
                 DPSnewpath (context);
                 continue;

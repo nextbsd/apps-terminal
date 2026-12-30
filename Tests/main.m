@@ -1844,6 +1844,85 @@ rendered_pixels (TerminalView *view)
                               properties:[NSDictionary dictionary]];
 }
 
+/* Glyphs shown without text layout look exactly as layout draws them, so that
+ * characters in one row line up whichever way each was drawn. */
+static void
+test_plain_glyphs (void)
+{
+  static const CGFloat sizes[] = { 11.5, 12, 13, 14.25 };
+  NSMutableArray *names = [NSMutableArray
+      arrayWithObject:[[NSFont userFixedPitchFontOfSize:13] fontName]];
+  NSEnumerator *enumerator = [[[NSFontManager sharedFontManager]
+      availableFontNamesWithTraits:NSFixedPitchFontMask] objectEnumerator];
+  NSString *name;
+  while ((name = [enumerator nextObject]) != nil && [names count] < 8)
+    if (![names containsObject:name]
+        && [TerminalPreferences isTerminalFont:[NSFont fontWithName:name
+                                                               size:13]])
+      [names addObject:name];
+  enumerator = [names objectEnumerator];
+  while ((name = [enumerator nextObject]) != nil)
+    {
+      unsigned i;
+      for (i = 0; i < sizeof sizes / sizeof *sizes; i++)
+        {
+          CREATE_AUTORELEASE_POOL (pool);
+          [TerminalPreferences setTerminalFont:[NSFont fontWithName:name
+                                                               size:sizes[i]]];
+          NSWindow *window = [[NSWindow alloc]
+              initWithContentRect:NSMakeRect (100, 100, 700, 200)
+                        styleMask:NSTitledWindowMask
+                          backing:NSBackingStoreBuffered
+                            defer:NO];
+          [window setReleasedWhenClosed:NO];
+          TerminalView *view = [[TerminalView alloc]
+              initWithFrame:NSMakeRect (0, 0, 700, 200)];
+          [window setContentView:view];
+          [window orderFront:nil];
+          terminal_feed (view, @"\033[?25lABCMWQ jgpqy |()[]{}_@#$%^&*~`\r\n"
+                               @"\033[1mBold Mgy|_\033[0m \033[7mReverse\033[0m "
+                               @"\033[4munder\033[0m \033[3mitalic\033[0m\r\n"
+                               @"\u00c5\u00e9 \u2500\u2502\u2588 "
+                               @"\u65e5\u672c e\u0301");
+          NSBitmapImageRep *direct
+              = [view bitmapImageRepForCachingDisplayInRect:[view bounds]];
+          NSBitmapImageRep *layout
+              = [view bitmapImageRepForCachingDisplayInRect:[view bounds]];
+          [view display];
+          [view cacheDisplayInRect:[view bounds] toBitmapImageRep:direct];
+          NSMutableData *regular = [view valueForKey:@"_plainGlyphs"],
+                        *bold = [view valueForKey:@"_plainBoldGlyphs"];
+          BOOL used = regular && ((char *)[regular bytes])['A'] == 1;
+          /* 2: never without layout. */
+          memset ([regular mutableBytes], 2, [regular length]);
+          memset ([bold mutableBytes], 2, [bold length]);
+          [view display];
+          [view cacheDisplayInRect:[view bounds] toBitmapImageRep:layout];
+          NSUInteger x, y, differ = 0;
+          for (y = 0; y < (NSUInteger)[direct pixelsHigh]; y++)
+            for (x = 0; x < (NSUInteger)[direct pixelsWide]; x++)
+              {
+                NSUInteger a[5] = { 0 }, b[5] = { 0 };
+                [direct getPixel:a atX:x y:y];
+                [layout getPixel:b atX:x y:y];
+                if (memcmp (a, b, sizeof a))
+                  differ++;
+              }
+          test_assert (used && [regular isEqual:[view valueForKey:@"_plainGlyphs"]]
+                           && differ == 0,
+                       [NSString stringWithFormat:
+                           @"%@ %g: glyphs shown directly match text layout "
+                           @"(used %d, %lu pixels differ)",
+                           name, sizes[i], used, (unsigned long)differ]);
+          [window close];
+          RELEASE (view);
+          RELEASE (window);
+          RELEASE (pool);
+        }
+    }
+  [TerminalPreferences resetTerminalPreferences];
+}
+
 static void
 test_active_cursor (void)
 {
@@ -2269,6 +2348,7 @@ main (int argc, const char **argv)
   test_event_driven_pty (directory);
   test_wallpaper ();
   test_sampled_background ();
+  test_plain_glyphs ();
   test_active_cursor ();
   test_terminal (directory);
   test_initial_size_and_programs (directory);
